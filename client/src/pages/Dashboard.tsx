@@ -18,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plus, History, BarChart3, Brain, Target, Zap } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { ReportPreview } from '@/components/ReportPreview';
 
 interface AnalysisTask {
   id: string;
@@ -159,9 +160,10 @@ export default function Dashboard() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="analysis">新建分析</TabsTrigger>
             <TabsTrigger value="progress">分析进度</TabsTrigger>
+            <TabsTrigger value="report">分析报告</TabsTrigger>
             <TabsTrigger value="history">分析历史</TabsTrigger>
           </TabsList>
 
@@ -310,6 +312,26 @@ export default function Dashboard() {
                 <CardContent className="pt-6">
                   <p className="text-center text-muted-foreground">
                     暂无进行中的分析任务
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Report Tab */}
+          <TabsContent value="report" className="space-y-4">
+            {currentTask && currentTask.status === 'completed' ? (
+              <ReportPreview 
+                reportId={currentTask.id}
+                markdown="# 分析报告\n\n## 执行摘要\n\n系统已完成六大智能体的分析...\n\n## M1-M6 分析结果\n\n### M1 市场与客户洞察\n- 客户需求分析\n- 市场机会评估\n\n### M2 宏观环境\n- PESTEL 分析\n- 行业趋势预测\n\n### M3-M6 战略分析\n- 价值链分析\n- 竞争分析\n- 战略选择\n- 实施路线图"
+                title={currentTask.proposition}
+                generatedAt={Date.now()}
+              />
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    {currentTask ? '分析进行中，请等待完成后查看报告' : '暂无已完成的分析任务'}
                   </p>
                 </CardContent>
               </Card>
