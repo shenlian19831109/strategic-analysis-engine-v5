@@ -80,13 +80,16 @@ export const analysisRouter = router({
         // Create analysis task
         const taskId = `task-${Date.now()}`;
         
-        // Start analysis asynchronously (don't wait for completion)
+        // Start analysis asynchronously
         console.log(`Analysis task created: ${taskId}`);
         
-        // Execute agents asynchronously
+        // Execute agents asynchronously (don't wait, but log errors)
         executeAgentAnalysis(taskId, input.proposition, input.industry, input.marketSize).catch(err => {
           console.error(`Analysis failed for task ${taskId}:`, err);
         });
+
+        // Wait a bit for analysis to start
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         return {
           taskId,
