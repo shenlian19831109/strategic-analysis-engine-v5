@@ -21,6 +21,7 @@ import { M3Agent } from '../agents/M3Agent';
 import { M4Agent } from '../agents/M4Agent';
 import { M5Agent } from '../agents/M5Agent';
 import { M6Agent } from '../agents/M6Agent';
+import { progressTracker } from '../services/ProgressTracker';
 
 // Initialize services (in production, these would be singletons)
 const messageBus = new MessageBus();
@@ -248,6 +249,9 @@ async function executeAgentAnalysis(
   marketSize?: number
 ): Promise<void> {
   try {
+    // Initialize progress tracking for this task
+    progressTracker.initializeTask(taskId);
+
     // Create task context for each agent
     const createTaskForAgent = (agentId: string) => ({
       id: taskId,
@@ -270,37 +274,68 @@ async function executeAgentAnalysis(
     const m5Agent = new M5Agent(messageBus, globalMemory);
     const m6Agent = new M6Agent(messageBus, globalMemory);
 
+    // Agent metadata for progress tracking
+    const agents = [
+      { id: 'M1', name: '市场与客户洞察', steps: 6 },
+      { id: 'M2', name: '宏观环境与行业趋势', steps: 6 },
+      { id: 'M3', name: '价值链与内部能力', steps: 6 },
+      { id: 'M4', name: '竞争与标杆研究', steps: 6 },
+      { id: 'M5', name: '战略选择与生成', steps: 6 },
+      { id: 'M6', name: '战略落地与解码', steps: 6 },
+    ];
+
+    // Initialize progress tracking for each agent
+    agents.forEach(agent => {
+      progressTracker.initializeAgent(taskId, agent.id, agent.name, agent.steps);
+    });
+
     // Execute M1 analysis via BaseAgent.execute() to ensure proper data storage
     console.log(`[${taskId}] Starting M1 analysis...`);
+    progressTracker.recordStep(taskId, 'M1', 1, '初始化分析', 'running', '开始市场与客户洞察分析');
     const m1Result = await m1Agent.execute(createTaskForAgent('M1'));
+    progressTracker.recordStep(taskId, 'M1', 6, '分析完成', 'completed', '市场与客户洞察分析完成', m1Result.output);
     console.log(`[${taskId}] M1 analysis completed`);
 
     // Execute M2 analysis
     console.log(`[${taskId}] Starting M2 analysis...`);
+    progressTracker.recordStep(taskId, 'M2', 1, '初始化分析', 'running', '开始宏观环境与行业趋势分析');
     const m2Result = await m2Agent.execute(createTaskForAgent('M2'));
+    progressTracker.recordStep(taskId, 'M2', 6, '分析完成', 'completed', '宏观环境与行业趋势分析完成', m2Result.output);
     console.log(`[${taskId}] M2 analysis completed`);
 
     // Execute M3 analysis
     console.log(`[${taskId}] Starting M3 analysis...`);
+    progressTracker.recordStep(taskId, 'M3', 1, '初始化分析', 'running', '开始价值链与内部能力分析');
     const m3Result = await m3Agent.execute(createTaskForAgent('M3'));
+    progressTracker.recordStep(taskId, 'M3', 6, '分析完成', 'completed', '价值链与内部能力分析完成', m3Result.output);
     console.log(`[${taskId}] M3 analysis completed`);
 
     // Execute M4 analysis
     console.log(`[${taskId}] Starting M4 analysis...`);
+    progressTracker.recordStep(taskId, 'M4', 1, '初始化分析', 'running', '开始竞争与标杆研究分析');
     const m4Result = await m4Agent.execute(createTaskForAgent('M4'));
+    progressTracker.recordStep(taskId, 'M4', 6, '分析完成', 'completed', '竞争与标杆研究分析完成', m4Result.output);
     console.log(`[${taskId}] M4 analysis completed`);
 
     // Execute M5 analysis
     console.log(`[${taskId}] Starting M5 analysis...`);
+    progressTracker.recordStep(taskId, 'M5', 1, '初始化分析', 'running', '开始战略选择与生成分析');
     const m5Result = await m5Agent.execute(createTaskForAgent('M5'));
+    progressTracker.recordStep(taskId, 'M5', 6, '分析完成', 'completed', '战略选择与生成分析完成', m5Result.output);
     console.log(`[${taskId}] M5 analysis completed`);
 
     // Execute M6 analysis
     console.log(`[${taskId}] Starting M6 analysis...`);
+    progressTracker.recordStep(taskId, 'M6', 1, '初始化分析', 'running', '开始战略落地与解码分析');
     const m6Result = await m6Agent.execute(createTaskForAgent('M6'));
+    progressTracker.recordStep(taskId, 'M6', 6, '分析完成', 'completed', '战略落地与解码分析完成', m6Result.output);
     console.log(`[${taskId}] M6 analysis completed`);
 
     console.log(`[${taskId}] All agents completed successfully`);
+    
+    // Clean up progress tracking after completion
+    // Note: We keep it for a short period to allow clients to fetch final status
+    setTimeout(() => progressTracker.cleanupTask(taskId), 5000);
   } catch (error) {
     console.error(`Analysis pipeline failed for task ${taskId}:`, error);
     throw error;

@@ -51,7 +51,7 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M2',
     name: '宏观环境与行业趋势',
-    description: 'PESTEL分析、行业趋势预测',
+    description: '分析市场环境、行业动态',
     status: 'pending',
     progress: 0,
     icon: <BarChart3 className="w-5 h-5" />,
@@ -59,7 +59,7 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M3',
     name: '价值链与内部能力',
-    description: '内部能力评估、竞争优势分析',
+    description: '分析内部能力、价值链',
     status: 'pending',
     progress: 0,
     icon: <Target className="w-5 h-5" />,
@@ -67,26 +67,26 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M4',
     name: '竞争与标杆研究',
-    description: '竞争对手分析、相对地位评估',
+    description: '分析竞争格局、标杆企业',
     status: 'pending',
     progress: 0,
-    icon: <Target className="w-5 h-5" />,
+    icon: <Zap className="w-5 h-5" />,
   },
   {
     id: 'M5',
     name: '战略选择与生成',
-    description: '战略方案、可行性评估',
+    description: '生成战略选择方案',
     status: 'pending',
     progress: 0,
-    icon: <Zap className="w-5 h-5" />,
+    icon: <Brain className="w-5 h-5" />,
   },
   {
     id: 'M6',
     name: '战略落地与解码',
-    description: '执行计划、KPI定义',
+    description: '生成实施路线图',
     status: 'pending',
     progress: 0,
-    icon: <Zap className="w-5 h-5" />,
+    icon: <Target className="w-5 h-5" />,
   },
 ];
 
@@ -105,6 +105,7 @@ export default function Dashboard() {
   
   const startAnalysisMutation = trpc.analysis.startAnalysis.useMutation();
   const getAnalysisQuery = trpc.analysis.getAnalysis.useQuery;
+  
   const getAnalysisAsync = async (taskId: string) => {
     try {
       const result = await fetch(`/api/trpc/analysis.getAnalysis?input=${JSON.stringify({taskId})}`);
@@ -114,6 +115,18 @@ export default function Dashboard() {
       return null;
     }
   };
+  
+  const getProgressAsync = async (taskId: string) => {
+    try {
+      const result = await fetch(`/api/trpc/progress.getTaskProgress?input=${JSON.stringify({taskId})}`);
+      const data = await result.json();
+      return data.result?.data?.agents || [];
+    } catch (error) {
+      console.error('Error fetching progress:', error);
+      return [];
+    }
+  };
+  
   const generateReportMutation = trpc.report.generateReport.useMutation();
 
   const handleStartAnalysis = async () => {
@@ -141,7 +154,7 @@ export default function Dashboard() {
         marketSize: marketSize ? parseInt(marketSize) : undefined
       });
 
-      // Poll for analysis completion
+      // Poll for analysis completion and real-time progress
       const maxWaitTime = 120000; // 120 seconds max
       const pollInterval = 2000; // 2 seconds
       const startTime = Date.now();
@@ -166,6 +179,16 @@ export default function Dashboard() {
             }
             return agent;
           }));
+          
+          // Fetch real-time progress data from ProgressTracker
+          try {
+            const progressData = await getProgressAsync(analysisResult.taskId);
+            if (progressData && progressData.length > 0) {
+              setAgentProgress(progressData);
+            }
+          } catch (error) {
+            console.error('Error fetching real-time progress:', error);
+          }
 
           // If all agents completed, break the loop
           if (completedCount === 6) {
