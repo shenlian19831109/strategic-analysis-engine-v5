@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Plus, History, BarChart3, Brain, Target, Zap } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { AgentProgressPanel } from '@/components/AgentProgressPanel';
 import { ReportPreview } from '@/components/ReportPreview';
 
 interface AnalysisTask {
@@ -99,6 +100,7 @@ export default function Dashboard() {
   const [currentTask, setCurrentTask] = useState<AnalysisTask | null>(null);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisTask[]>([]);
   const [agentStatuses, setAgentStatuses] = useState<AgentStatus[]>(AGENTS);
+  const [agentProgress, setAgentProgress] = useState<any[]>([]);
   const [reportMarkdown, setReportMarkdown] = useState<string>('');
   
   const startAnalysisMutation = trpc.analysis.startAnalysis.useMutation();
@@ -284,50 +286,17 @@ export default function Dashboard() {
 
           {/* Analysis Progress Tab */}
           <TabsContent value="progress" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>分析进度</CardTitle>
-                <CardDescription>
-                  实时显示六个智能体的分析进度
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {agentStatuses.map((agent) => (
-                  <div key={agent.id} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        {agent.icon}
-                        <div>
-                          <p className="font-medium">{agent.name}</p>
-                          <p className="text-sm text-muted-foreground">{agent.description}</p>
-                        </div>
-                      </div>
-                      <Badge
-                        variant={
-                          agent.status === 'completed'
-                            ? 'default'
-                            : agent.status === 'running'
-                            ? 'secondary'
-                            : 'outline'
-                        }
-                      >
-                        {agent.status === 'completed'
-                          ? '已完成'
-                          : agent.status === 'running'
-                          ? '运行中'
-                          : '待处理'}
-                      </Badge>
-                    </div>
-                    <div className="w-full bg-secondary rounded-full h-2">
-                      <div
-                        className="bg-primary h-2 rounded-full transition-all"
-                        style={{ width: `${agent.progress}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            {currentTask ? (
+              <AgentProgressPanel taskId={currentTask.id} agents={agentProgress} />
+            ) : (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-muted-foreground">
+                    请先创建一个分析任务来查看进度
+                  </p>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Report Tab */}
