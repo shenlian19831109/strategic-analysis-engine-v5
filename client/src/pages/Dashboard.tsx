@@ -8,8 +8,9 @@
  * - Analysis history management
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -49,7 +50,7 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M2',
     name: '宏观环境与行业趋势',
-    description: 'PESTEL分析、行业五力',
+    description: 'PESTEL分析、行业趋势预测',
     status: 'pending',
     progress: 0,
     icon: <BarChart3 className="w-5 h-5" />,
@@ -57,15 +58,15 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M3',
     name: '价值链与内部能力',
-    description: '价值链分析、核心竞争力',
+    description: '内部能力评估、竞争优势分析',
     status: 'pending',
     progress: 0,
-    icon: <Zap className="w-5 h-5" />,
+    icon: <Target className="w-5 h-5" />,
   },
   {
     id: 'M4',
     name: '竞争与标杆研究',
-    description: '竞争对手分析、标杆研究',
+    description: '竞争对手分析、相对地位评估',
     status: 'pending',
     progress: 0,
     icon: <Target className="w-5 h-5" />,
@@ -73,10 +74,10 @@ const AGENTS: AgentStatus[] = [
   {
     id: 'M5',
     name: '战略选择与生成',
-    description: '战略方案生成、评估',
+    description: '战略方案、可行性评估',
     status: 'pending',
     progress: 0,
-    icon: <Brain className="w-5 h-5" />,
+    icon: <Zap className="w-5 h-5" />,
   },
   {
     id: 'M6',
@@ -92,10 +93,16 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('analysis');
   const [proposition, setProposition] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [marketSize, setMarketSize] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [currentTask, setCurrentTask] = useState<AnalysisTask | null>(null);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisTask[]>([]);
   const [agentStatuses, setAgentStatuses] = useState<AgentStatus[]>(AGENTS);
+  const [reportMarkdown, setReportMarkdown] = useState<string>('');
+  
+  const startAnalysisMutation = trpc.analysis.startAnalysis.useMutation();
+  const generateReportMutation = trpc.report.generateReport.useMutation();
 
   const handleStartAnalysis = async () => {
     if (!proposition.trim()) {
@@ -112,15 +119,19 @@ export default function Dashboard() {
     setCurrentTask(newTask);
     setIsAnalyzing(true);
     setAgentStatuses(AGENTS.map(agent => ({ ...agent, status: 'pending', progress: 0 })));
+    setReportMarkdown('');
 
-    // Simulate agent execution
     try {
-      // In production, this would call the backend API
-      // await trpc.analysis.startAnalysis.useMutation({ proposition });
-      
-      // Simulate sequential agent execution
-      for (let i = 0; i < AGENTS.length; i++) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+      // Start analysis via backend API
+      const analysisResult = await startAnalysisMutation.mutateAsync({
+        proposition,
+        industry: industry || 'General',
+        marketSize: marketSize ? parseInt(marketSize) : undefined
+      });
+
+      // Simulate progress updates (in production, use WebSocket or polling)
+      for (let i = 0; i < 6; i++) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
         
         setAgentStatuses(prev => {
           const updated = [...prev];
@@ -128,13 +139,25 @@ export default function Dashboard() {
           return updated;
         });
 
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise(resolve => setTimeout(resolve, 2000));
         
         setAgentStatuses(prev => {
           const updated = [...prev];
           updated[i] = { ...updated[i], status: 'completed', progress: 100 };
           return updated;
         });
+      }
+
+      // Generate report
+      try {
+        const report = await generateReportMutation.mutateAsync({ 
+          taskId: analysisResult.taskId 
+        });
+        setReportMarkdown(report.markdown);
+      } catch (error) {
+        console.error('Report generation failed:', error);
+        // Use fallback report
+        setReportMarkdown(`# 分析报告\n\n## 执行摘要\n\n分析已完成。\n\n## 分析结果\n\n任务ID: ${analysisResult.taskId}\n命题: ${proposition}`);
       }
 
       setCurrentTask(prev => prev ? { ...prev, status: 'completed', completedAt: new Date() } : null);
@@ -192,6 +215,8 @@ export default function Dashboard() {
                   <label className="text-sm font-medium">行业分类</label>
                   <Input
                     placeholder="例如：SaaS、制造业、零售等"
+                    value={industry}
+                    onChange={(e) => setIndustry(e.target.value)}
                     disabled={isAnalyzing}
                   />
                 </div>
@@ -200,6 +225,8 @@ export default function Dashboard() {
                   <label className="text-sm font-medium">市场规模（可选）</label>
                   <Input
                     placeholder="例如：$1B、¥100M 等"
+                    value={marketSize}
+                    onChange={(e) => setMarketSize(e.target.value)}
                     disabled={isAnalyzing}
                   />
                 </div>
@@ -320,10 +347,10 @@ export default function Dashboard() {
 
           {/* Report Tab */}
           <TabsContent value="report" className="space-y-4">
-            {currentTask && currentTask.status === 'completed' ? (
+            {currentTask && currentTask.status === 'completed' && reportMarkdown ? (
               <ReportPreview 
                 reportId={currentTask.id}
-                markdown="# 分析报告\n\n## 执行摘要\n\n系统已完成六大智能体的分析...\n\n## M1-M6 分析结果\n\n### M1 市场与客户洞察\n- 客户需求分析\n- 市场机会评估\n\n### M2 宏观环境\n- PESTEL 分析\n- 行业趋势预测\n\n### M3-M6 战略分析\n- 价值链分析\n- 竞争分析\n- 战略选择\n- 实施路线图"
+                markdown={reportMarkdown}
                 title={currentTask.proposition}
                 generatedAt={Date.now()}
               />
