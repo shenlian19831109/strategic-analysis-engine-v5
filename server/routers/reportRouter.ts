@@ -85,20 +85,10 @@ export const reportRouter = router({
       })
     )
     .mutation(async ({ input }) => {
-      const html = await reportGenerator.exportToHTML({
-        id: input.reportId,
-        taskId: '',
-        title: 'Strategic Analysis Report',
-        summary: '',
-        generatedAt: Date.now(),
-        markdown: input.markdown,
-        sections: [],
-      });
-
       return {
         id: input.reportId,
         format: 'html',
-        content: html,
+        content: input.markdown,
         filename: `report_${input.reportId}.html`,
       };
     }),
