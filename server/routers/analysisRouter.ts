@@ -267,40 +267,34 @@ async function executeAgentAnalysis(
     const m5Agent = new M5Agent(messageBus, globalMemory);
     const m6Agent = new M6Agent(messageBus, globalMemory);
 
-    // Execute M1 analysis
+    // Execute M1 analysis via BaseAgent.execute() to ensure proper data storage
     console.log(`[${taskId}] Starting M1 analysis...`);
-    const m1Result = await m1Agent.executeAnalysis(createTaskForAgent('M1'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M1`, m1Result);
+    const m1Result = await m1Agent.execute(createTaskForAgent('M1'));
     console.log(`[${taskId}] M1 analysis completed`);
 
     // Execute M2 analysis
     console.log(`[${taskId}] Starting M2 analysis...`);
-    const m2Result = await m2Agent.executeAnalysis(createTaskForAgent('M2'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M2`, m2Result);
+    const m2Result = await m2Agent.execute(createTaskForAgent('M2'));
     console.log(`[${taskId}] M2 analysis completed`);
 
     // Execute M3 analysis
     console.log(`[${taskId}] Starting M3 analysis...`);
-    const m3Result = await m3Agent.executeAnalysis(createTaskForAgent('M3'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M3`, m3Result);
+    const m3Result = await m3Agent.execute(createTaskForAgent('M3'));
     console.log(`[${taskId}] M3 analysis completed`);
 
     // Execute M4 analysis
     console.log(`[${taskId}] Starting M4 analysis...`);
-    const m4Result = await m4Agent.executeAnalysis(createTaskForAgent('M4'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M4`, m4Result);
+    const m4Result = await m4Agent.execute(createTaskForAgent('M4'));
     console.log(`[${taskId}] M4 analysis completed`);
 
     // Execute M5 analysis
     console.log(`[${taskId}] Starting M5 analysis...`);
-    const m5Result = await m5Agent.executeAnalysis(createTaskForAgent('M5'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M5`, m5Result);
+    const m5Result = await m5Agent.execute(createTaskForAgent('M5'));
     console.log(`[${taskId}] M5 analysis completed`);
 
     // Execute M6 analysis
     console.log(`[${taskId}] Starting M6 analysis...`);
-    const m6Result = await m6Agent.executeAnalysis(createTaskForAgent('M6'));
-    await globalMemory.setSessionContext(`task_result_${taskId}_M6`, m6Result);
+    const m6Result = await m6Agent.execute(createTaskForAgent('M6'));
     console.log(`[${taskId}] M6 analysis completed`);
 
     console.log(`[${taskId}] All agents completed successfully`);
