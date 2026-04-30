@@ -115,8 +115,12 @@ export abstract class BaseAgent {
       // 5. 协商：与其他智能体协商
       const negotiatedOutput = await this.negotiate(task, analysisOutput);
 
-      // 6. 保存结果到全局记忆
-      await this.globalMemory.setSessionContext(`task_result_${task.id}`, negotiatedOutput);
+      // 6. 保存结果到全局记忆（包含 agentId 以支持跨智能体感知）
+      await this.globalMemory.setSessionContext(`task_result_${task.id}_${this.agentId}`, negotiatedOutput);
+      // 同时保存到任务级别的结果集合
+      const taskResults = await this.globalMemory.getSessionContext(`task_results_${task.id}`) || {};
+      taskResults[this.agentId] = negotiatedOutput;
+      await this.globalMemory.setSessionContext(`task_results_${task.id}`, taskResults);
 
       const executionTime = Date.now() - startTime;
 
