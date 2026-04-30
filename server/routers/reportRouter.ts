@@ -7,8 +7,10 @@
 import { router, protectedProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { ReportGenerator } from '../services/ReportGenerator';
+import { GlobalMemory } from '../services/GlobalMemory';
 
 const reportGenerator = new ReportGenerator();
+const globalMemory = new GlobalMemory();
 
 export const reportRouter = router({
   /**
@@ -28,14 +30,22 @@ export const reportRouter = router({
       })
     )
     .mutation(async ({ input }) => {
+      // Fetch analysis results from GlobalMemory if not provided
+      let m1 = input.m1Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M1`);
+      let m2 = input.m2Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M2`);
+      let m3 = input.m3Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M3`);
+      let m4 = input.m4Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M4`);
+      let m5 = input.m5Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M5`);
+      let m6 = input.m6Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M6`);
+
       const report = await reportGenerator.generateReport(
         input.taskId,
-        input.m1Analysis,
-        input.m2Analysis,
-        input.m3Analysis,
-        input.m4Analysis,
-        input.m5Analysis,
-        input.m6Analysis,
+        m1,
+        m2,
+        m3,
+        m4,
+        m5,
+        m6,
         input.humanFeedback
       );
       return report;

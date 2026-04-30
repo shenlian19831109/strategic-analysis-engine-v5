@@ -148,10 +148,10 @@ export default function Dashboard() {
         });
       }
 
-      // Generate report
+      // Generate report (analysis results will be fetched from backend storage)
       try {
         const report = await generateReportMutation.mutateAsync({ 
-          taskId: analysisResult.taskId 
+          taskId: analysisResult.taskId,
         });
         setReportMarkdown(report.markdown);
       } catch (error) {
