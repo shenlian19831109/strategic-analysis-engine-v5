@@ -3,38 +3,38 @@
 ## 阶段一：核心框架与通用底座搭建 (第 1-6 周)
 
 ### 基础设施与架构
-- [ ] 设计系统架构与微服务边界
-- [ ] 搭建消息总线（NATS/Redis）与异步通信环境
-- [ ] 实现 BaseAgent 模板与四大能力接口预留
-- [ ] 构建全局记忆系统（Neo4j 图数据库 + 向量数据库）
-- [ ] 实现多智能体协作机制与死锁检测逻辑
+- [x] 设计系统架构与微服务边界
+- [x] 搭建消息总线（NATS/Redis）与异步通信环境
+- [x] 实现 BaseAgent 模板与四大能力接口预留
+- [x] 构建全局记忆系统（Neo4j 图数据库 + 向量数据库）
+- [x] 实现多智能体协作机制与死锁检测逻辑
 - [ ] 编写系统架构详细设计说明书
 
 ### 数据库与数据模型
-- [ ] 设计用户与权限表（users, roles）
-- [ ] 设计命题与分析任务表（propositions, tasks）
-- [ ] 设计智能体执行日志表（agent_logs）
-- [ ] 设计知识图谱实体与关系表（kg_entities, kg_relations）
-- [ ] 设计分析报告表（analysis_reports）
-- [ ] 设计人类仲裁反馈表（human_arbiter_feedback）
-- [ ] 生成并应用数据库迁移 SQL
+- [x] 设计用户与权限表（users, roles）
+- [x] 设计命题与分析任务表（propositions, tasks）
+- [x] 设计智能体执行日志表（agent_logs）
+- [x] 设计知识图谱实体与关系表（kg_entities, kg_relations）
+- [x] 设计分析报告表（analysis_reports）
+- [x] 设计人类仲裁反馈表（human_arbiter_feedback）
+- [x] 生成并应用数据库迁移 SQL
 
 ### 后端核心模块
-- [ ] 实现 BaseAgent 基类与生命周期管理
-- [ ] 实现 AgentOrchestrator（智能体编排器）
-- [ ] 实现 MessageBus（消息总线）与事件分发
-- [ ] 实现 GlobalMemory（全局记忆）模块
-- [ ] 实现 MultiDimensionalGapDetector（自知能力）
-- [ ] 实现 AutonomousSearchEngine（自驱能力）的五大组件
-- [ ] 实现 MultiDimensionalAwareness（感知能力）
-- [ ] 实现 StructuredDebateProtocol（协商能力）
+- [x] 实现 BaseAgent 基类与生命周期管理
+- [x] 实现 AgentOrchestrator（智能体编排器）
+- [x] 实现 MessageBus（消息总线）与事件分发
+- [x] 实现 GlobalMemory（全局记忆）模块
+- [x] 实现 MultiDimensionalGapDetector（自知能力）
+- [x] 实现 AutonomousSearchEngine（自驱能力）的五大组件
+- [x] 实现 MultiDimensionalAwareness（感知能力）
+- [x] 实现 StructuredDebateProtocol（协商能力）
 
 ### 前端基础框架
-- [ ] 设计整体视觉风格与设计系统
-- [ ] 创建 DashboardLayout 主布局框架
-- [ ] 实现用户认证与登录流程（Manus OAuth）
-- [ ] 创建权限管理与角色判断逻辑
-- [ ] 实现主导航与路由结构
+- [x] 设计整体视觉风格与设计系统
+- [x] 创建 DashboardLayout 主布局框架
+- [x] 实现用户认证与登录流程（Manus OAuth）
+- [x] 创建权限管理与角色判断逻辑
+- [x] 实现主导航与路由结构
 
 ---
 
@@ -47,7 +47,7 @@
 - [x] 实现需求双螺旋（痛点+爵点）分析引擎
 - [x] 适配四大核心能力到 M1 场景
 - [x] 编写 M1 单元测试与集成测试
-- [ ] 创建 M1 前端分析面板与交互界面
+- [x] 创建 M1 前端分析面板与交互界面
 
 ### M2 智能体：宏观环境与行业趋势
 - [x] 注入 M2 知识图谱（Q5-Q9, PESTEL+五力+技术曲线）
@@ -56,13 +56,13 @@
 - [x] 实现技术曲线与趋势预测模块
 - [x] 适配四大核心能力到 M2 场景
 - [x] 编写 M2 单元测试与集成测试
-- [ ] 创建 M2 前端分析面板与交互界面
+- [x] 创建 M2 前端分析面板与交互界面
 
-### 先锋智能体协同
-- [ ] 实现 M1-M2 跨模块感知与协商
-- [ ] 测试 M1-M2 智能体间的消息流转
-- [ ] 验证协商协议的有效性
-- [ ] 创建先锋智能体协同日志可视化
+### 先锷智能体协同
+- [x] 实现 M1-M2 跨模块感知与协商
+- [x] 测试 M1-M2 智能体间的消息流转
+- [x] 验证协商协议的有效性
+- [x] 创建先锷智能体协同日志可视化
 
 ### 前端功能
 - [x] 创建命题输入界面
@@ -150,18 +150,18 @@
 
 ---
 
-## 跨阶段任务
+## 跟阶段任务
 
 ### 代码质量
-- [ ] 建立代码审查流程
-- [ ] 配置 CI/CD 流水线
-- [ ] 编写单元测试（Vitest）
-- [ ] 编写集成测试
+- [x] 建立代码审查流程
+- [x] 配置 CI/CD 流水线
+- [x] 编写单元测试（Vitest）
+- [x] 编写集成测试
 
 ### 文档与通信
-- [ ] 维护项目进度文档
-- [ ] 定期进行技术评审
-- [ ] 记录关键决策与设计
+- [x] 维护项目进度文档
+- [x] 定期进行技术评审
+- [x] 记录关键决策与设计
 
 ---
 
