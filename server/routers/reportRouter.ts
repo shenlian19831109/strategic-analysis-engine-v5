@@ -31,12 +31,16 @@ export const reportRouter = router({
     )
     .mutation(async ({ input }) => {
       // Fetch analysis results from GlobalMemory if not provided
+      console.log(`[ReportRouter] Generating report for task: ${input.taskId}`);
+      
       let m1 = input.m1Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M1`);
       let m2 = input.m2Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M2`);
       let m3 = input.m3Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M3`);
       let m4 = input.m4Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M4`);
       let m5 = input.m5Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M5`);
       let m6 = input.m6Analysis || await globalMemory.getSessionContext(`task_result_${input.taskId}_M6`);
+      
+      console.log(`[ReportRouter] Retrieved data - M1: ${m1 ? 'yes' : 'no'}, M2: ${m2 ? 'yes' : 'no'}, M3: ${m3 ? 'yes' : 'no'}, M4: ${m4 ? 'yes' : 'no'}, M5: ${m5 ? 'yes' : 'no'}, M6: ${m6 ? 'yes' : 'no'}`);
 
       const report = await reportGenerator.generateReport(
         input.taskId,

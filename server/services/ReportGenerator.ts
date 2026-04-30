@@ -38,6 +38,9 @@ export class ReportGenerator {
   ): Promise<AnalysisReport> {
     const reportId = `report_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const sections: ReportSection[] = [];
+    
+    console.log(`[ReportGenerator] Generating report for task ${taskId}`);
+    console.log(`[ReportGenerator] Data present - M1: ${!!m1Analysis}, M2: ${!!m2Analysis}, M3: ${!!m3Analysis}, M4: ${!!m4Analysis}, M5: ${!!m5Analysis}, M6: ${!!m6Analysis}`);
 
     // Executive Summary
     sections.push({
