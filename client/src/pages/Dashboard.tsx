@@ -104,28 +104,9 @@ export default function Dashboard() {
   const [reportMarkdown, setReportMarkdown] = useState<string>('');
   
   const startAnalysisMutation = trpc.analysis.startAnalysis.useMutation();
-  const getAnalysisQuery = trpc.analysis.getAnalysis.useQuery;
   
-  const getAnalysisAsync = async (taskId: string) => {
-    try {
-      const result = await fetch(`/api/trpc/analysis.getAnalysis?input=${JSON.stringify({taskId})}`);
-      return await result.json();
-    } catch (error) {
-      console.error('Error fetching analysis:', error);
-      return null;
-    }
-  };
-  
-  const getProgressAsync = async (taskId: string) => {
-    try {
-      const result = await fetch(`/api/trpc/progress.getTaskProgress?input=${JSON.stringify({taskId})}`);
-      const data = await result.json();
-      return data.result?.data?.agents || [];
-    } catch (error) {
-      console.error('Error fetching progress:', error);
-      return [];
-    }
-  };
+  // Use tRPC client for imperative queries
+  const trpcUtils = trpc.useUtils();
   
   const generateReportMutation = trpc.report.generateReport.useMutation();
 
@@ -154,6 +135,9 @@ export default function Dashboard() {
         marketSize: marketSize ? parseInt(marketSize) : undefined
       });
 
+      // Use the taskId returned from server, not client-generated one
+      const serverTaskId = analysisResult.taskId;
+
       // Poll for analysis completion and real-time progress
       const maxWaitTime = 120000; // 120 seconds max
       const pollInterval = 2000; // 2 seconds
@@ -164,12 +148,12 @@ export default function Dashboard() {
         await new Promise(resolve => setTimeout(resolve, pollInterval));
         
         try {
-          // Check analysis progress
-          const status = await getAnalysisAsync(analysisResult.taskId);
+          // Check analysis progress using server taskId
+          const status = await trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId });
 
           // Update agent statuses based on actual progress
-          const progress = Math.round(status.progress || 0);
-          const completedCount = [status.m1Result, status.m2Result, status.m3Result, status.m4Result, status.m5Result, status.m6Result].filter(r => r).length;
+          const progress = Math.round(status?.progress || 0);
+          const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
 
           setAgentStatuses(prev => prev.map((agent, idx) => {
             if (idx < completedCount) {
@@ -182,9 +166,9 @@ export default function Dashboard() {
           
           // Fetch real-time progress data from ProgressTracker
           try {
-            const progressData = await getProgressAsync(analysisResult.taskId);
-            if (progressData && progressData.length > 0) {
-              setAgentProgress(progressData);
+            const progressData = await trpcUtils.client.progress.getTaskProgress.query({ taskId: serverTaskId });
+            if (progressData?.agents && progressData.agents.length > 0) {
+              setAgentProgress(progressData.agents);
             }
           } catch (error) {
             console.error('Error fetching real-time progress:', error);
@@ -204,17 +188,18 @@ export default function Dashboard() {
       // Generate report
       try {
         const report = await generateReportMutation.mutateAsync({ 
-          taskId: analysisResult.taskId,
+          taskId: serverTaskId,
         });
         setReportMarkdown(report.markdown);
         setActiveTab('report');
       } catch (error) {
         console.error('Report generation failed:', error);
-        setReportMarkdown(`# 分析报告\n\n## 执行摘要\n\n分析已完成。\n\n## 分析结果\n\n任务ID: ${analysisResult.taskId}\n命题: ${proposition}`);
+        setReportMarkdown(`# 分析报告\n\n## 执行摘要\n\n分析已完成。\n\n## 分析结果\n\n任务ID: ${serverTaskId}\n命题: ${proposition}`);
       }
 
-      setCurrentTask(prev => prev ? { ...prev, status: 'completed', completedAt: new Date() } : null);
-      setAnalysisHistory(prev => [newTask, ...prev]);
+      // Update current task with server taskId
+      setCurrentTask(prev => prev ? { ...prev, id: serverTaskId, status: 'completed', completedAt: new Date() } : null);
+      setAnalysisHistory(prev => [{ ...newTask, id: serverTaskId }, ...prev]);
     } catch (error) {
       console.error('Analysis failed:', error);
       setCurrentTask(prev => prev ? { ...prev, status: 'failed' } : null);
