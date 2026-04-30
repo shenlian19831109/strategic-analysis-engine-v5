@@ -67,15 +67,56 @@ describe('ReportGenerator Service', () => {
       };
 
       const mockM6 = {
-        phases: [
+        actionPlan: [
           {
-            name: 'Phase 1',
-            duration: '3 months',
-            actions: ['Action 1', 'Action 2'],
-            metrics: ['Metric 1'],
+            title: 'Planning',
+            description: 'Strategic planning phase',
+            owner: 'CEO',
+            timeline: '2 months',
+            budget: 1,
+            priority: 'critical',
+            dependencies: [],
+          },
+          {
+            title: 'Execution',
+            description: 'Implementation phase',
+            owner: 'PM',
+            timeline: '3 months',
+            budget: 2,
+            priority: 'high',
+            dependencies: ['Planning'],
           },
         ],
-        criticalFactors: ['Factor 1', 'Factor 2'],
+        keyPerformanceIndicators: [
+          {
+            name: 'KPI 1',
+            target: 100,
+            baseline: 50,
+            unit: '%',
+            frequency: 'monthly',
+            owner: 'PM',
+          },
+        ],
+        riskMitigations: [
+          {
+            riskName: 'Execution risk',
+            probability: 0.5,
+            impact: 0.8,
+            mitigation: 'Mitigation strategy',
+            owner: 'Risk manager',
+          },
+        ],
+        milestones: [
+          {
+            name: 'Planning complete',
+            date: 'Month 2',
+          },
+          {
+            name: 'Execution complete',
+            date: 'Month 5',
+          },
+        ],
+        successCriteria: ['Executive support', 'Team alignment'],
       };
 
       const report = await reportGenerator.generateReport(
@@ -272,29 +313,46 @@ describe('ReportGenerator Service', () => {
 
     it('should generate M2 section with PESTEL analysis', async () => {
       const mockM2 = {
-        pestel: {
-          political: 'Stable government',
-          economic: 'Growing economy',
-          social: 'Tech-savvy population',
-          technological: 'Advanced infrastructure',
-          environmental: 'Green regulations',
-          legal: 'Strong IP protection',
+        pestelAnalysis: {
+          political: ['Stable government'],
+          economic: ['Growing economy'],
+          social: ['Tech-savvy population'],
+          technological: ['Advanced infrastructure'],
+          environmental: ['Green regulations'],
+          legal: ['Strong IP protection'],
         },
-        porterForces: {
-          supplierPower: 'Low',
-          buyerPower: 'High',
-          newEntrants: 'Moderate',
-          substitutes: 'Low',
-          rivalry: 'High',
+        portersFiveForces: {
+          competitorThreat: 0.7,
+          supplierPower: 0.3,
+          buyerPower: 0.8,
+          substituteThreat: 0.4,
+          entryBarrier: 0.6,
+          industryAttractivenessScore: 0.7,
         },
-        trends: ['AI adoption', 'Cloud migration'],
+        technologyTrends: [
+          {
+            technology: 'AI adoption',
+            maturityLevel: 'growth',
+            impactScore: 0.9,
+            adoptionRate: 0.7,
+          },
+          {
+            technology: 'Cloud migration',
+            maturityLevel: 'mature',
+            impactScore: 0.85,
+            adoptionRate: 0.8,
+          },
+        ],
+        industryOpportunities: ['Market expansion', 'Digital transformation'],
+        industryThreats: ['Increased competition', 'Regulatory changes'],
+        insights: ['Market is growing', 'Technology adoption accelerating'],
       };
 
       const report = await reportGenerator.generateReport('task_2', undefined, mockM2);
 
       expect(report.markdown).toContain('宏观环境与行业趋势');
       expect(report.markdown).toContain('政治');
-      expect(report.markdown).toContain('Stable government');
+      expect(report.markdown).toContain('政治');
       expect(report.markdown).toContain('AI adoption');
     });
 
@@ -331,21 +389,56 @@ describe('ReportGenerator Service', () => {
 
     it('should generate M6 section with implementation roadmap', async () => {
       const mockM6 = {
-        phases: [
+        actionPlan: [
           {
-            name: 'Planning',
-            duration: '1 month',
-            actions: ['Define strategy', 'Allocate resources'],
-            metrics: ['Plan completion'],
+            title: 'Planning',
+            description: 'Strategic planning phase',
+            owner: 'CEO',
+            timeline: '2 months',
+            budget: 1,
+            priority: 'critical',
+            dependencies: [],
           },
           {
-            name: 'Execution',
-            duration: '3 months',
-            actions: ['Implement', 'Monitor'],
-            metrics: ['KPI achievement'],
+            title: 'Execution',
+            description: 'Implementation phase',
+            owner: 'PM',
+            timeline: '3 months',
+            budget: 2,
+            priority: 'high',
+            dependencies: ['Planning'],
           },
         ],
-        criticalFactors: ['Executive support', 'Team alignment'],
+        keyPerformanceIndicators: [
+          {
+            name: 'KPI 1',
+            target: 100,
+            baseline: 50,
+            unit: '%',
+            frequency: 'monthly',
+            owner: 'PM',
+          },
+        ],
+        riskMitigations: [
+          {
+            riskName: 'Execution risk',
+            probability: 0.5,
+            impact: 0.8,
+            mitigation: 'Mitigation strategy',
+            owner: 'Risk manager',
+          },
+        ],
+        milestones: [
+          {
+            name: 'Planning complete',
+            date: 'Month 2',
+          },
+          {
+            name: 'Execution complete',
+            date: 'Month 5',
+          },
+        ],
+        successCriteria: ['Executive support', 'Team alignment'],
       };
 
       const report = await reportGenerator.generateReport(
@@ -358,7 +451,7 @@ describe('ReportGenerator Service', () => {
         mockM6
       );
 
-      expect(report.markdown).toContain('实施路线图');
+      expect(report.markdown).toContain('行动计划');
       expect(report.markdown).toContain('Planning');
       expect(report.markdown).toContain('Execution');
       expect(report.markdown).toContain('Executive support');

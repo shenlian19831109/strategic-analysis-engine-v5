@@ -166,7 +166,7 @@ describe('Report Router Integration Tests', () => {
       expect(report.markdown).toContain('市场与客户洞察');
       expect(report.markdown).toContain('宏观环境与行业趋势');
       expect(report.markdown).toContain('战略选择');
-      expect(report.markdown).toContain('实施路线图');
+      expect(report.markdown).toContain('行动计划');
       // Verify all main sections are present
       expect(report.markdown).toContain('执行摘要');
       expect(report.markdown).toContain('市场与客户洞察');
@@ -323,21 +323,56 @@ describe('Report Router Integration Tests', () => {
 
     it('should generate M6 section with implementation phases', async () => {
       const mockM6 = {
-        phases: [
+        actionPlan: [
           {
-            name: 'Planning',
-            duration: '1 month',
-            actions: ['Define', 'Plan'],
-            metrics: ['Metric 1'],
+            title: 'Planning',
+            description: 'Strategic planning phase',
+            owner: 'CEO',
+            timeline: '1 month',
+            budget: 1,
+            priority: 'critical',
+            dependencies: [],
           },
           {
-            name: 'Execution',
-            duration: '3 months',
-            actions: ['Execute', 'Monitor'],
-            metrics: ['Metric 2'],
+            title: 'Execution',
+            description: 'Implementation phase',
+            owner: 'PM',
+            timeline: '3 months',
+            budget: 2,
+            priority: 'high',
+            dependencies: ['Planning'],
           },
         ],
-        criticalFactors: ['Factor 1', 'Factor 2'],
+        keyPerformanceIndicators: [
+          {
+            name: 'KPI 1',
+            target: 100,
+            baseline: 50,
+            unit: '%',
+            frequency: 'monthly',
+            owner: 'PM',
+          },
+        ],
+        riskMitigations: [
+          {
+            riskName: 'Execution risk',
+            probability: 0.5,
+            impact: 0.8,
+            mitigation: 'Mitigation strategy',
+            owner: 'Risk manager',
+          },
+        ],
+        milestones: [
+          {
+            name: 'Planning complete',
+            date: 'Month 1',
+          },
+          {
+            name: 'Execution complete',
+            date: 'Month 4',
+          },
+        ],
+        successCriteria: ['Factor 1', 'Factor 2'],
       };
 
       const report = await reportGenerator.generateReport(
@@ -351,7 +386,7 @@ describe('Report Router Integration Tests', () => {
       );
 
       // Verify M6 content is included
-      expect(report.markdown).toContain('实施路线图');
+      expect(report.markdown).toContain('行动计划');
       expect(report.markdown).toContain('Planning');
       expect(report.markdown).toContain('Execution');
     });

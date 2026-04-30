@@ -254,35 +254,58 @@ export class ReportGenerator {
     const lines: string[] = [];
 
     lines.push('### PESTEL 分析');
-    if (m2.pestel) {
-      Object.entries(m2.pestel).forEach(([key, value]: [string, any]) => {
-        const labels: Record<string, string> = {
-          political: '政治',
-          economic: '经济',
-          social: '社会',
-          technological: '技术',
-          environmental: '环保',
-          legal: '法律',
-        };
-        lines.push(`- **${labels[key] || key}**：${value}`);
+    if (m2.pestelAnalysis) {
+      const labels: Record<string, string> = {
+        political: '政治',
+        economic: '经济',
+        social: '社会',
+        technological: '技术',
+        environmental: '环保',
+        legal: '法律',
+      };
+      Object.entries(m2.pestelAnalysis).forEach(([key, values]: [string, any]) => {
+        if (Array.isArray(values) && values.length > 0) {
+          lines.push(`- **${labels[key] || key}**：${values.join('、')}`);
+        }
       });
     }
 
     lines.push('');
     lines.push('### 波特五力分析');
-    if (m2.porterForces) {
-      lines.push(`- **供应商议价能力**：${m2.porterForces.supplierPower || '待分析'}`);
-      lines.push(`- **买方议价能力**：${m2.porterForces.buyerPower || '待分析'}`);
-      lines.push(`- **新进入者威胁**：${m2.porterForces.newEntrants || '待分析'}`);
-      lines.push(`- **替代品威胁**：${m2.porterForces.substitutes || '待分析'}`);
-      lines.push(`- **竞争对手竞争**：${m2.porterForces.rivalry || '待分析'}`);
+    if (m2.portersFiveForces) {
+      const forces = m2.portersFiveForces;
+      lines.push(`- **竞争对手威胁**：${(forces.competitorThreat * 100).toFixed(0)}%`);
+      lines.push(`- **供应商议价能力**：${(forces.supplierPower * 100).toFixed(0)}%`);
+      lines.push(`- **买方议价能力**：${(forces.buyerPower * 100).toFixed(0)}%`);
+      lines.push(`- **替代品威胁**：${(forces.substituteThreat * 100).toFixed(0)}%`);
+      lines.push(`- **进入壁垒**：${(forces.entryBarrier * 100).toFixed(0)}%`);
+      lines.push(`- **行业吸引力**：${(forces.industryAttractivenessScore * 100).toFixed(0)}%`);
     }
 
     lines.push('');
-    lines.push('### 行业趋势');
-    if (m2.trends) {
-      m2.trends.forEach((trend: string, idx: number) => {
-        lines.push(`${idx + 1}. ${trend}`);
+    lines.push('### 技术趋势');
+    if (m2.technologyTrends && m2.technologyTrends.length > 0) {
+      m2.technologyTrends.forEach((trend: any, idx: number) => {
+        lines.push(`**${idx + 1}. ${trend.technology}**`);
+        lines.push(`- 成熟度：${trend.maturityLevel}`);
+        lines.push(`- 影响力：${(trend.impactScore * 100).toFixed(0)}%`);
+        lines.push(`- 采纳率：${(trend.adoptionRate * 100).toFixed(0)}%`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 行业机会');
+    if (m2.industryOpportunities && m2.industryOpportunities.length > 0) {
+      m2.industryOpportunities.forEach((opp: string, idx: number) => {
+        lines.push(`${idx + 1}. ${opp}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 行业威胁');
+    if (m2.industryThreats && m2.industryThreats.length > 0) {
+      m2.industryThreats.forEach((threat: string, idx: number) => {
+        lines.push(`${idx + 1}. ${threat}`);
       });
     }
 
@@ -295,18 +318,50 @@ export class ReportGenerator {
   private generateM3Section(m3: any): string {
     const lines: string[] = [];
 
-    lines.push('### 价值链分析');
-    if (m3.valueChain) {
-      Object.entries(m3.valueChain).forEach(([key, value]: [string, any]) => {
-        lines.push(`- **${key}**：${value}`);
+    lines.push('### 价值链活动');
+    if (m3.valueChainActivities && m3.valueChainActivities.length > 0) {
+      m3.valueChainActivities.forEach((activity: any, idx: number) => {
+        lines.push(`**${idx + 1}. ${activity.name}**`);
+        lines.push(`- 类别：${activity.category}`);
+        lines.push(`- 成本占比：${(activity.costPercentage * 100).toFixed(1)}%`);
+        lines.push(`- 价值贡献：${(activity.valueContribution * 100).toFixed(1)}%`);
+        lines.push(`- 效率：${(activity.efficiency * 100).toFixed(1)}%`);
       });
     }
 
     lines.push('');
-    lines.push('### 内部能力评估');
-    if (m3.capabilities) {
-      m3.capabilities.forEach((cap: any) => {
-        lines.push(`- ${cap.name}：${cap.level}`);
+    lines.push('### 核心竞争力');
+    if (m3.coreCompetencies && m3.coreCompetencies.length > 0) {
+      m3.coreCompetencies.forEach((comp: any, idx: number) => {
+        lines.push(`**${idx + 1}. ${comp.name}**`);
+        lines.push(`- 描述：${comp.description}`);
+        lines.push(`- 价值：${(comp.vrioScore.value * 100).toFixed(0)}%`);
+        lines.push(`- 稀有性：${(comp.vrioScore.rarity * 100).toFixed(0)}%`);
+        lines.push(`- 竞争优势：${comp.vrioScore.competitiveAdvantage}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 优势领域');
+    if (m3.strengthAreas && m3.strengthAreas.length > 0) {
+      m3.strengthAreas.forEach((strength: string, idx: number) => {
+        lines.push(`${idx + 1}. ${strength}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 劣势领域');
+    if (m3.weaknessAreas && m3.weaknessAreas.length > 0) {
+      m3.weaknessAreas.forEach((weakness: string, idx: number) => {
+        lines.push(`${idx + 1}. ${weakness}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 能力缺口');
+    if (m3.capabilityGaps && m3.capabilityGaps.length > 0) {
+      m3.capabilityGaps.forEach((gap: string, idx: number) => {
+        lines.push(`${idx + 1}. ${gap}`);
       });
     }
 
@@ -320,19 +375,47 @@ export class ReportGenerator {
     const lines: string[] = [];
 
     lines.push('### 竞争对手分析');
-    if (m4.competitors) {
-      m4.competitors.forEach((comp: any, idx: number) => {
+    if (m4.competitorProfiles && m4.competitorProfiles.length > 0) {
+      m4.competitorProfiles.forEach((comp: any, idx: number) => {
         lines.push(`**${idx + 1}. ${comp.name}**`);
-        lines.push(`- 优势：${comp.strengths?.join('、') || '待分析'}`);
-        lines.push(`- 劣势：${comp.weaknesses?.join('、') || '待分析'}`);
+        lines.push(`- 市场份额：${(comp.marketShare * 100).toFixed(1)}%`);
+        lines.push(`- 财务健康：${comp.financialHealth}`);
+        lines.push(`- 战略重点：${comp.strategicFocus}`);
+        if (comp.strengths && comp.strengths.length > 0) {
+          lines.push(`- 优势：${comp.strengths.join('、')}`);
+        }
+        if (comp.weaknesses && comp.weaknesses.length > 0) {
+          lines.push(`- 劣势：${comp.weaknesses.join('、')}`);
+        }
       });
     }
 
     lines.push('');
-    lines.push('### 竞争地位');
-    if (m4.competitivePosition) {
-      lines.push(`- **市场份额**：${m4.competitivePosition.marketShare || '待分析'}`);
-      lines.push(`- **差异化**：${m4.competitivePosition.differentiation || '待分析'}`);
+    lines.push('### 基准指标');
+    if (m4.benchmarkMetrics && m4.benchmarkMetrics.length > 0) {
+      m4.benchmarkMetrics.forEach((metric: any, idx: number) => {
+        lines.push(`**${idx + 1}. ${metric.metric}**`);
+        lines.push(`- 我们的表现：${metric.ourPerformance}`);
+        lines.push(`- 行业最佳：${metric.bestInClass}`);
+        lines.push(`- 差距：${metric.gap}`);
+        lines.push(`- 重要性：${metric.importance}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 竞争威胁');
+    if (m4.competitiveThreats && m4.competitiveThreats.length > 0) {
+      m4.competitiveThreats.forEach((threat: string, idx: number) => {
+        lines.push(`${idx + 1}. ${threat}`);
+      });
+    }
+
+    lines.push('');
+    lines.push('### 竞争机会');
+    if (m4.competitiveOpportunities && m4.competitiveOpportunities.length > 0) {
+      m4.competitiveOpportunities.forEach((opp: string, idx: number) => {
+        lines.push(`${idx + 1}. ${opp}`);
+      });
     }
 
     return lines.join('\n');
@@ -373,30 +456,60 @@ export class ReportGenerator {
   private generateM6Section(m6: any): string {
     const lines: string[] = [];
 
-    lines.push('### 实施路线图');
-    if (m6.phases) {
-      m6.phases.forEach((phase: any, idx: number) => {
-        lines.push(`**第${idx + 1}阶段：${phase.name}**`);
-        lines.push(`- 时间：${phase.duration || phase.timeline || 'undefined'}`);
-        lines.push(`- 关键行动：${phase.actions?.join('、') || '待定'}`);
-        lines.push(`- 成功指标：${phase.metrics?.join('、') || '待定'}`);
+    lines.push('### 行动计划');
+    if (m6.actionPlan && m6.actionPlan.length > 0) {
+      m6.actionPlan.forEach((action: any, idx: number) => {
+        lines.push(`**${idx + 1}. ${action.title || action.description}**`);
+        lines.push(`- 执行人：${action.owner}`);
+        lines.push(`- 时间框架：${action.timeline}`);
+        lines.push(`- 预算：${action.budget}`);
+        lines.push(`- 优先级：${action.priority}`);
+        if (action.dependencies && action.dependencies.length > 0) {
+          lines.push(`- 依赖：${action.dependencies.join('、')}`);
+        }
+        lines.push('');
+      });
+    }
+
+    lines.push('### 关键绩效指标');
+    if (m6.keyPerformanceIndicators && m6.keyPerformanceIndicators.length > 0) {
+      m6.keyPerformanceIndicators.forEach((kpi: any) => {
+        lines.push(`- **${kpi.name}**`);
+        lines.push(`  - 目标值：${kpi.target}`);
+        lines.push(`  - 基线：${kpi.baseline}`);
+        lines.push(`  - 测量单位：${kpi.unit}`);
+        lines.push(`  - 测量频率：${kpi.frequency}`);
+        lines.push(`  - 负责人：${kpi.owner}`);
       });
     }
 
     lines.push('');
-    lines.push('### 关键风险与缓解');
-    if (m6.risks) {
-      m6.risks.forEach((risk: any) => {
-        lines.push(`- **${risk.name}**：${risk.mitigation}`);
+    lines.push('### 风险缓解');
+    if (m6.riskMitigations && m6.riskMitigations.length > 0) {
+      m6.riskMitigations.forEach((risk: any) => {
+        lines.push(`- **${risk.riskName}**`);
+        lines.push(`  - 概率：${risk.probability}`);
+        lines.push(`  - 影响：${risk.impact}`);
+        lines.push(`  - 缓解措施：${risk.mitigation}`);
+        lines.push(`  - 负责人：${risk.owner}`);
       });
     }
     
-    // Add critical factors if present
-    if (m6.criticalFactors && m6.criticalFactors.length > 0) {
+    // Add milestones if present
+    if (m6.milestones && m6.milestones.length > 0) {
       lines.push('');
-      lines.push('### 关键成功因素');
-      m6.criticalFactors.forEach((factor: string) => {
-        lines.push(`- ${factor}`);
+      lines.push('### 项目里程碑');
+      m6.milestones.forEach((milestone: any) => {
+        lines.push(`- **${milestone.name}**：${milestone.date}`);
+      });
+    }
+    
+    // Add success criteria if present
+    if (m6.successCriteria && m6.successCriteria.length > 0) {
+      lines.push('');
+      lines.push('### 成功标准');
+      m6.successCriteria.forEach((criterion: string) => {
+        lines.push(`- ${criterion}`);
       });
     }
 
