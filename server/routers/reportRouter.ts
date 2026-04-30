@@ -7,10 +7,10 @@
 import { router, protectedProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { ReportGenerator } from '../services/ReportGenerator';
-import { GlobalMemory } from '../services/GlobalMemory';
+import { getGlobalMemory } from '../services/GlobalMemory';
 
 const reportGenerator = new ReportGenerator();
-const globalMemory = new GlobalMemory();
+const globalMemory = getGlobalMemory();
 
 export const reportRouter = router({
   /**

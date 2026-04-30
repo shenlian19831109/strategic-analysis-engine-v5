@@ -6,11 +6,11 @@ import { router, protectedProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { DebugService } from '../services/DebugService';
 import { MessageBus } from '../services/MessageBus';
-import { GlobalMemory } from '../services/GlobalMemory';
+import { getGlobalMemory } from '../services/GlobalMemory';
 
 // Initialize services
 const messageBus = new MessageBus();
-const globalMemory = new GlobalMemory();
+const globalMemory = getGlobalMemory();
 const debugService = new DebugService(messageBus, globalMemory);
 
 export const debugRouter = router({

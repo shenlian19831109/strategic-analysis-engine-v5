@@ -14,7 +14,7 @@ import { protectedProcedure, router } from '../_core/trpc';
 import { getDb } from '../db';
 import { propositions } from '../../drizzle/schema';
 import { MessageBus } from '../services/MessageBus';
-import { GlobalMemory } from '../services/GlobalMemory';
+import { getGlobalMemory } from '../services/GlobalMemory';
 import { M1Agent } from '../agents/M1Agent';
 import { M2Agent } from '../agents/M2Agent';
 import { M3Agent } from '../agents/M3Agent';
@@ -25,7 +25,7 @@ import { progressTracker } from '../services/ProgressTracker';
 
 // Initialize services (in production, these would be singletons)
 const messageBus = new MessageBus();
-const globalMemory = new GlobalMemory();
+const globalMemory = getGlobalMemory();
 
 /**
  * Analysis input schema

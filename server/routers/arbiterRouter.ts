@@ -7,11 +7,11 @@
 import { router, protectedProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { HumanArbiter } from '../services/HumanArbiter';
-import { GlobalMemory } from '../services/GlobalMemory';
+import { getGlobalMemory } from '../services/GlobalMemory';
 import { MessageBus } from '../services/MessageBus';
 
 // Initialize services
-const globalMemory = new GlobalMemory();
+const globalMemory = getGlobalMemory();
 const messageBus = new MessageBus();
 const humanArbiter = new HumanArbiter(globalMemory, messageBus);
 
