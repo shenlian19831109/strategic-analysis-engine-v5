@@ -5,6 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { analysisRouter } from "./routers/analysisRouter";
 import { arbiterRouter } from "./routers/arbiterRouter";
 import { reportRouter } from "./routers/reportRouter";
+import { progressRouter } from "./routers/progressRouter";
 import { debugRouter } from "./routers/debugRouter";
 
 export const appRouter = router({
@@ -20,10 +21,10 @@ export const appRouter = router({
       } as const;
     }),
   }),
-
   analysis: analysisRouter,
   arbiter: arbiterRouter,
   report: reportRouter,
+  progress: progressRouter,
   debug: debugRouter,
 });
 
