@@ -12,6 +12,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
 import { retryWithBackoff, CircuitBreaker } from '@/lib/retryUtils';
+import { getWebSocketClient } from '@/lib/websocketClient';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -150,56 +151,92 @@ export default function Dashboard() {
       // Use the taskId returned from server, not client-generated one
       const serverTaskId = analysisResult.taskId;
 
-      // Poll for analysis completion and real-time progress
+      // Use WebSocket for real-time progress updates
+      const wsClient = getWebSocketClient();
+      let analysisCompleted = false;
       const maxWaitTime = 120000; // 120 seconds max
-      const pollInterval = 2000; // 2 seconds
       const startTime = Date.now();
-      let lastProgress = 0;
 
-      while (Date.now() - startTime < maxWaitTime) {
-        await new Promise(resolve => setTimeout(resolve, pollInterval));
-        
-        try {
-          // Check analysis progress with retry logic
-          const status = await retryWithBackoff(
-            () => trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId }),
-            retryOptionsRef.current
-          );
+      try {
+        // Connect to WebSocket
+        await wsClient.connect();
+        console.log('[Dashboard] WebSocket connected');
 
-          // Update agent statuses based on actual progress
-          const progress = Math.round(status?.progress || 0);
-          const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
-
-          setAgentStatuses(prev => prev.map((agent, idx) => {
-            if (idx < completedCount) {
-              return { ...agent, status: 'completed' as const, progress: 100 };
-            } else if (idx === completedCount) {
-              return { ...agent, status: 'running' as const, progress: 50 };
+        // Subscribe to progress updates
+        const unsubscribe = wsClient.subscribeToProgress(serverTaskId, (update) => {
+          console.log('[Dashboard] Progress update:', update);
+          
+          // Update agent status based on WebSocket update
+          setAgentStatuses(prev => prev.map((agent) => {
+            if (agent.id === update.agentId) {
+              return {
+                ...agent,
+                status: update.status as any,
+                progress: update.progress,
+              };
             }
             return agent;
           }));
+        });
+
+        // Request progress updates from server
+        wsClient.requestProgressUpdate(serverTaskId);
+
+        // Wait for analysis to complete or timeout
+        while (!analysisCompleted && Date.now() - startTime < maxWaitTime) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
           
-          // Fetch real-time progress data from ProgressTracker with retry
+          // Fallback: Check via REST API periodically
           try {
-            const progressData = await retryWithBackoff(
-              () => trpcUtils.client.progress.getTaskProgress.query({ taskId: serverTaskId }),
-              retryOptionsRef.current
+            const status = await retryWithBackoff(
+              () => trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId }),
+              { maxAttempts: 2, initialDelayMs: 500, maxDelayMs: 5000, backoffMultiplier: 2 }
             );
-            if (progressData?.agents && progressData.agents.length > 0) {
-              setAgentProgress(progressData.agents);
+            
+            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
+            
+            if (completedCount === 6) {
+              analysisCompleted = true;
+              break;
             }
           } catch (error) {
-            console.error('Error fetching real-time progress after retries:', error);
+            console.warn('[Dashboard] Fallback REST API check failed:', error);
           }
+        }
 
-          // If all agents completed, break the loop
-          if (completedCount === 6) {
-            break;
+        // Cleanup
+        unsubscribe();
+      } catch (error) {
+        console.error('[Dashboard] WebSocket error, falling back to REST API:', error);
+        
+        // Fallback to polling if WebSocket fails
+        const pollInterval = 2000;
+        while (Date.now() - startTime < maxWaitTime) {
+          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          
+          try {
+            const status = await retryWithBackoff(
+              () => trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId }),
+              retryOptionsRef.current
+            );
+
+            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
+
+            setAgentStatuses(prev => prev.map((agent, idx) => {
+              if (idx < completedCount) {
+                return { ...agent, status: 'completed' as const, progress: 100 };
+              } else if (idx === completedCount) {
+                return { ...agent, status: 'running' as const, progress: 50 };
+              }
+              return agent;
+            }));
+
+            if (completedCount === 6) {
+              break;
+            }
+          } catch (error) {
+            console.error('[Dashboard] Fallback polling failed:', error);
           }
-
-          lastProgress = progress;
-        } catch (error) {
-          console.error('Error checking analysis progress after retries:', error);
         }
       }
 

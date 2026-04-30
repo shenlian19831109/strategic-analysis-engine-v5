@@ -30,8 +30,6 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
 
   // Mutations
-  const exportMarkdownMutation = trpc.report.exportMarkdown.useMutation();
-  const exportHTMLMutation = trpc.report.exportHTML.useMutation();
   const shareReportMutation = trpc.report.shareReport.useMutation({
     onSuccess: (data) => {
       setShareUrl(data.shareUrl);
@@ -42,17 +40,103 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
     setIsExporting(true);
     try {
       if (exportFormat === 'markdown') {
-        const result = await exportMarkdownMutation.mutateAsync({
-          reportId,
-          markdown,
-        });
-        downloadFile(result.content, result.filename, 'text/markdown');
+        // Direct export to Markdown
+        const filename = `${title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.md`;
+        downloadFile(markdown, filename, 'text/markdown');
       } else if (exportFormat === 'html') {
-        const result = await exportHTMLMutation.mutateAsync({
-          reportId,
-          markdown,
-        });
-        downloadFile(result.content, result.filename, 'text/html');
+        // Convert Markdown to HTML
+        let html = markdown;
+        
+        // Convert markdown headings
+        html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
+        html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
+        html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
+        
+        // Convert bold
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        
+        // Convert italic
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        
+        // Convert line breaks
+        html = html.replace(/\n\n/g, '</p><p>');
+        html = html.replace(/\n/g, '<br>');
+        
+        // Wrap in HTML template
+        const htmlContent = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1, h2, h3 {
+      color: #2c3e50;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      border-bottom: 3px solid #3498db;
+      padding-bottom: 10px;
+    }
+    p {
+      margin: 10px 0;
+    }
+    strong {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+    em {
+      font-style: italic;
+      color: #27ae60;
+    }
+    code {
+      background-color: #ecf0f1;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    pre {
+      background-color: #2c3e50;
+      color: #ecf0f1;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 15px 0;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #3498db;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <p>${html}</p>
+</body>
+</html>`;
+        
+        const filename = `${title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+        downloadFile(htmlContent, filename, 'text/html');
       }
     } catch (error) {
       console.error('Export failed:', error);
@@ -70,6 +154,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
       });
     } catch (error) {
       console.error('Share failed:', error);
+      alert('分享失败，请重试');
     }
   };
 
