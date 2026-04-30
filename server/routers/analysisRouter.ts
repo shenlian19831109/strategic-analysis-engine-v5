@@ -15,6 +15,12 @@ import { getDb } from '../db';
 import { propositions } from '../../drizzle/schema';
 import { MessageBus } from '../services/MessageBus';
 import { GlobalMemory } from '../services/GlobalMemory';
+import { M1Agent } from '../agents/M1Agent';
+import { M2Agent } from '../agents/M2Agent';
+import { M3Agent } from '../agents/M3Agent';
+import { M4Agent } from '../agents/M4Agent';
+import { M5Agent } from '../agents/M5Agent';
+import { M6Agent } from '../agents/M6Agent';
 
 // Initialize services (in production, these would be singletons)
 const messageBus = new MessageBus();
@@ -75,9 +81,12 @@ export const analysisRouter = router({
         const taskId = `task-${Date.now()}`;
         
         // Start analysis asynchronously (don't wait for completion)
-        // In production, this would be queued to a job processor
-        // TODO: Integrate with AgentOrchestrator when available
         console.log(`Analysis task created: ${taskId}`);
+        
+        // Execute agents asynchronously
+        executeAgentAnalysis(taskId, input.proposition, input.industry, input.marketSize).catch(err => {
+          console.error(`Analysis failed for task ${taskId}:`, err);
+        });
 
         return {
           taskId,
@@ -225,6 +234,81 @@ export const analysisRouter = router({
       }
     }),
 });
+
+/**
+ * Execute agent analysis pipeline
+ */
+async function executeAgentAnalysis(
+  taskId: string,
+  proposition: string,
+  industry?: string,
+  marketSize?: number
+): Promise<void> {
+  try {
+    // Create task context for each agent
+    const createTaskForAgent = (agentId: string) => ({
+      id: taskId,
+      propositionId: 1,
+      agentId,
+      taskType: 'strategic_analysis',
+      input: {
+        proposition,
+        industry: industry || 'General',
+        marketSize: marketSize || 0,
+      },
+      createdAt: new Date(),
+    });
+
+    // Initialize agents
+    const m1Agent = new M1Agent(messageBus, globalMemory);
+    const m2Agent = new M2Agent(messageBus, globalMemory);
+    const m3Agent = new M3Agent(messageBus, globalMemory);
+    const m4Agent = new M4Agent(messageBus, globalMemory);
+    const m5Agent = new M5Agent(messageBus, globalMemory);
+    const m6Agent = new M6Agent(messageBus, globalMemory);
+
+    // Execute M1 analysis
+    console.log(`[${taskId}] Starting M1 analysis...`);
+    const m1Result = await m1Agent.executeAnalysis(createTaskForAgent('M1'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M1`, m1Result);
+    console.log(`[${taskId}] M1 analysis completed`);
+
+    // Execute M2 analysis
+    console.log(`[${taskId}] Starting M2 analysis...`);
+    const m2Result = await m2Agent.executeAnalysis(createTaskForAgent('M2'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M2`, m2Result);
+    console.log(`[${taskId}] M2 analysis completed`);
+
+    // Execute M3 analysis
+    console.log(`[${taskId}] Starting M3 analysis...`);
+    const m3Result = await m3Agent.executeAnalysis(createTaskForAgent('M3'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M3`, m3Result);
+    console.log(`[${taskId}] M3 analysis completed`);
+
+    // Execute M4 analysis
+    console.log(`[${taskId}] Starting M4 analysis...`);
+    const m4Result = await m4Agent.executeAnalysis(createTaskForAgent('M4'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M4`, m4Result);
+    console.log(`[${taskId}] M4 analysis completed`);
+
+    // Execute M5 analysis
+    console.log(`[${taskId}] Starting M5 analysis...`);
+    const m5Result = await m5Agent.executeAnalysis(createTaskForAgent('M5'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M5`, m5Result);
+    console.log(`[${taskId}] M5 analysis completed`);
+
+    // Execute M6 analysis
+    console.log(`[${taskId}] Starting M6 analysis...`);
+    const m6Result = await m6Agent.executeAnalysis(createTaskForAgent('M6'));
+    await globalMemory.setSessionContext(`task_result_${taskId}_M6`, m6Result);
+    console.log(`[${taskId}] M6 analysis completed`);
+
+    console.log(`[${taskId}] All agents completed successfully`);
+  } catch (error) {
+    console.error(`Analysis pipeline failed for task ${taskId}:`, error);
+    throw error;
+  }
+}
 
 /**
  * Generate markdown report from agent results
