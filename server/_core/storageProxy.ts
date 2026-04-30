@@ -2,8 +2,8 @@ import type { Express } from "express";
 import { ENV } from "./env";
 
 export function registerStorageProxy(app: Express) {
-  app.get("/manus-storage/*", async (req, res) => {
-    const key = req.params[0];
+  app.get("/manus-storage/*", async (req: any, res: any) => {
+    const key = (req.params as Record<string, string>)[0];
     if (!key) {
       res.status(400).send("Missing storage key");
       return;
@@ -32,7 +32,8 @@ export function registerStorageProxy(app: Express) {
         return;
       }
 
-      const { url } = (await forgeResp.json()) as { url: string };
+      const responseData = await forgeResp.json() as Record<string, unknown>;
+      const url = responseData.url as string | undefined;
       if (!url) {
         res.status(502).send("Empty signed URL from backend");
         return;
