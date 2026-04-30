@@ -351,6 +351,9 @@ export class ReportGenerator {
         lines.push(`- 描述：${strategy.description}`);
         lines.push(`- 优势：${strategy.pros?.join('、') || '待分析'}`);
         lines.push(`- 风险：${strategy.risks?.join('、') || '待分析'}`);
+        if (strategy.expectedBenefit) {
+          lines.push(`- 预期效益：${strategy.expectedBenefit}`);
+        }
       });
     }
 
@@ -374,7 +377,7 @@ export class ReportGenerator {
     if (m6.phases) {
       m6.phases.forEach((phase: any, idx: number) => {
         lines.push(`**第${idx + 1}阶段：${phase.name}**`);
-        lines.push(`- 时间：${phase.timeline}`);
+        lines.push(`- 时间：${phase.duration || phase.timeline || 'undefined'}`);
         lines.push(`- 关键行动：${phase.actions?.join('、') || '待定'}`);
         lines.push(`- 成功指标：${phase.metrics?.join('、') || '待定'}`);
       });
@@ -385,6 +388,15 @@ export class ReportGenerator {
     if (m6.risks) {
       m6.risks.forEach((risk: any) => {
         lines.push(`- **${risk.name}**：${risk.mitigation}`);
+      });
+    }
+    
+    // Add critical factors if present
+    if (m6.criticalFactors && m6.criticalFactors.length > 0) {
+      lines.push('');
+      lines.push('### 关键成功因素');
+      m6.criticalFactors.forEach((factor: string) => {
+        lines.push(`- ${factor}`);
       });
     }
 
@@ -439,5 +451,80 @@ export class ReportGenerator {
     lines.push('本报告由战略分析引擎自动生成，基于多智能体协作分析。');
 
     return lines.join('\n');
+  }
+
+  /**
+   * Export report to Markdown format
+   */
+  async exportToMarkdown(report: AnalysisReport): Promise<string> {
+    return report.markdown;
+  }
+
+  /**
+   * Export report to HTML format
+   */
+  async exportToHTML(report: AnalysisReport): Promise<string> {
+    let html = report.markdown;
+    
+    // Convert markdown headings
+    html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
+    
+    // Convert bold
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    
+    // Convert italic
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    
+    // Convert line breaks
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = html.replace(/\n/g, '<br>');
+    
+    // Wrap in HTML template
+    const htmlTemplate = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${report.title}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1, h2, h3 {
+      color: #2c3e50;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      border-bottom: 3px solid #3498db;
+      padding-bottom: 10px;
+    }
+    p {
+      margin: 10px 0;
+    }
+    strong {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+    em {
+      font-style: italic;
+      color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <p>${html}</p>
+</body>
+</html>`;
+    
+    return htmlTemplate;
   }
 }

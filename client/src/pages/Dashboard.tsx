@@ -8,9 +8,10 @@
  * - Analysis history management
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
+import { retryWithBackoff, CircuitBreaker } from '@/lib/retryUtils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -108,6 +109,17 @@ export default function Dashboard() {
   // Use tRPC client for imperative queries
   const trpcUtils = trpc.useUtils();
   
+  // Circuit breaker for API calls
+  const circuitBreakerRef = useRef(new CircuitBreaker(5, 60000));
+  
+  // Reference for retry utilities
+  const retryOptionsRef = useRef({
+    maxAttempts: 3,
+    initialDelayMs: 1000,
+    maxDelayMs: 10000,
+    backoffMultiplier: 2,
+  });
+  
   const generateReportMutation = trpc.report.generateReport.useMutation();
 
   const handleStartAnalysis = async () => {
@@ -148,8 +160,11 @@ export default function Dashboard() {
         await new Promise(resolve => setTimeout(resolve, pollInterval));
         
         try {
-          // Check analysis progress using server taskId
-          const status = await trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId });
+          // Check analysis progress with retry logic
+          const status = await retryWithBackoff(
+            () => trpcUtils.client.analysis.getAnalysis.query({ taskId: serverTaskId }),
+            retryOptionsRef.current
+          );
 
           // Update agent statuses based on actual progress
           const progress = Math.round(status?.progress || 0);
@@ -164,14 +179,17 @@ export default function Dashboard() {
             return agent;
           }));
           
-          // Fetch real-time progress data from ProgressTracker
+          // Fetch real-time progress data from ProgressTracker with retry
           try {
-            const progressData = await trpcUtils.client.progress.getTaskProgress.query({ taskId: serverTaskId });
+            const progressData = await retryWithBackoff(
+              () => trpcUtils.client.progress.getTaskProgress.query({ taskId: serverTaskId }),
+              retryOptionsRef.current
+            );
             if (progressData?.agents && progressData.agents.length > 0) {
               setAgentProgress(progressData.agents);
             }
           } catch (error) {
-            console.error('Error fetching real-time progress:', error);
+            console.error('Error fetching real-time progress after retries:', error);
           }
 
           // If all agents completed, break the loop
@@ -181,7 +199,7 @@ export default function Dashboard() {
 
           lastProgress = progress;
         } catch (error) {
-          console.error('Error checking analysis progress:', error);
+          console.error('Error checking analysis progress after retries:', error);
         }
       }
 
