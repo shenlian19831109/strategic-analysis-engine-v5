@@ -148,7 +148,7 @@ export class WebSocketClient {
    */
   requestProgressUpdate(taskId: string): void {
     this.send({
-      type: 'subscribe_progress',
+      type: 'subscribe',
       taskId,
     });
   }
