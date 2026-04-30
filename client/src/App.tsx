@@ -6,6 +6,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
+import CollaborationLogs from "./pages/CollaborationLogs";
+import KnowledgeGraph from "./pages/KnowledgeGraph";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -13,6 +15,8 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Dashboard} />
       <Route path={"/home"} component={Home} />
+      <Route path={"/collaboration-logs"} component={CollaborationLogs} />
+      <Route path={"/knowledge-graph"} component={KnowledgeGraph} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
