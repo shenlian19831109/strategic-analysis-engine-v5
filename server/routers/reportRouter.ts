@@ -89,25 +89,7 @@ export const reportRouter = router({
       };
     }),
 
-  /**
-   * Export report to PDF (placeholder)
-   */
-  exportPDF: protectedProcedure
-    .input(
-      z.object({
-        reportId: z.string(),
-        markdown: z.string(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      // In production, use a library like puppeteer or wkhtmltopdf
-      return {
-        id: input.reportId,
-        format: 'pdf',
-        content: 'PDF export requires additional setup',
-        filename: `report_${input.reportId}.pdf`,
-      };
-    }),
+
 
   /**
    * Share report
