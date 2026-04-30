@@ -108,9 +108,14 @@ export const analysisRouter = router({
    * Get analysis status and results
    */
   getAnalysis: protectedProcedure
-    .input(z.object({ taskId: z.string() }))
+    .input(z.object({ taskId: z.string().min(1, 'taskId is required') }))
     .query(async ({ ctx, input }) => {
       try {
+        // Validate taskId
+        if (!input.taskId || input.taskId.trim() === '') {
+          throw new Error('Invalid taskId: taskId cannot be empty');
+        }
+
         // Retrieve results from global memory
         const m1Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M1`);
         const m2Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M2`);
@@ -145,7 +150,7 @@ export const analysisRouter = router({
    * Get analysis history for current user
    */
   getHistory: protectedProcedure
-    .input(z.object({ limit: z.number().default(20), offset: z.number().default(0) }))
+    .input(z.object({ limit: z.number().int().min(1).default(20), offset: z.number().int().min(0).default(0) }))
     .query(async ({ ctx, input }) => {
       try {
         const dbInstance = await getDb();
@@ -177,7 +182,7 @@ export const analysisRouter = router({
    * Get specific agent result
    */
   getAgentResult: protectedProcedure
-    .input(z.object({ taskId: z.string(), agentId: z.enum(['M1', 'M2', 'M3', 'M4', 'M5', 'M6']) }))
+    .input(z.object({ taskId: z.string().min(1, 'taskId is required'), agentId: z.enum(['M1', 'M2', 'M3', 'M4', 'M5', 'M6']) }))
     .query(async ({ ctx, input }) => {
       try {
         const result = await globalMemory.getSessionContext(`task_result_${input.taskId}_${input.agentId}`);
@@ -205,7 +210,7 @@ export const analysisRouter = router({
    * Export analysis as markdown report
    */
   exportReport: protectedProcedure
-    .input(z.object({ taskId: z.string() }))
+    .input(z.object({ taskId: z.string().min(1, 'taskId is required') }))
     .query(async ({ ctx, input }) => {
       try {
         // Retrieve all agent results
