@@ -18,7 +18,7 @@ describe('End-to-End Real Data Flow Integration', () => {
   beforeAll(() => {
     messageBus = new MessageBus();
     globalMemory = new GlobalMemory();
-  };
+  });
 
   afterAll(() => {
     messageBus.clear();
