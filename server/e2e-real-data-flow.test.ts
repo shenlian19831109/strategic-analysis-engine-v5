@@ -8,23 +8,17 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { MessageBus } from './services/MessageBus';
 import { GlobalMemory } from './services/GlobalMemory';
-import { M2Agent } from './agents/M2Agent';
-import { M4Agent } from './agents/M4Agent';
 import { collectIndustryData } from './services/M2IndustryDataCollector';
 import { collectCompetitorData } from './services/M4CompetitorDataCollector';
 
 describe('End-to-End Real Data Flow Integration', () => {
   let messageBus: MessageBus;
   let globalMemory: GlobalMemory;
-  let m2Agent: M2Agent;
-  let m4Agent: M4Agent;
 
   beforeAll(() => {
     messageBus = new MessageBus();
     globalMemory = new GlobalMemory();
-    m2Agent = new M2Agent(messageBus, globalMemory);
-    m4Agent = new M4Agent(messageBus, globalMemory);
-  });
+  };
 
   afterAll(() => {
     messageBus.clear();

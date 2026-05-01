@@ -30,11 +30,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
 
   // Mutations
-  const shareReportMutation = trpc.report.shareReport.useMutation({
-    onSuccess: (data) => {
-      setShareUrl(data.shareUrl);
-    },
-  });
+  // Note: shareReport mutation not yet implemented in backend
 
   const handleExport = async () => {
     setIsExporting(true);
@@ -146,16 +142,8 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
   };
 
   const handleShare = async () => {
-    try {
-      await shareReportMutation.mutateAsync({
-        reportId,
-        shareWith: [],
-        expiresIn: 7 * 24 * 60 * 60, // 7 days
-      });
-    } catch (error) {
-      console.error('Share failed:', error);
-      alert('分享失败，请重试');
-    }
+    // Share functionality to be implemented
+    alert('分享功能即将推出');
   };
 
   const downloadFile = (content: string, filename: string, mimeType: string) => {
@@ -205,7 +193,6 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={handleShare}
-                disabled={shareReportMutation.isPending}
               >
                 <Share2 className="w-4 h-4 mr-2" />
                 分享

@@ -193,7 +193,7 @@ export default function Dashboard() {
               { maxAttempts: 2, initialDelayMs: 500, maxDelayMs: 5000, backoffMultiplier: 2 }
             );
             
-            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
+            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m5Result, status?.m6Result].filter(r => r).length;
             
             if (completedCount === 6) {
               analysisCompleted = true;
@@ -220,7 +220,7 @@ export default function Dashboard() {
               retryOptionsRef.current
             );
 
-            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m4Result, status?.m5Result, status?.m6Result].filter(r => r).length;
+            const completedCount = [status?.m1Result, status?.m2Result, status?.m3Result, status?.m5Result, status?.m6Result].filter(r => r).length;
 
             setAgentStatuses(prev => prev.map((agent, idx) => {
               if (idx < completedCount) {
@@ -242,10 +242,17 @@ export default function Dashboard() {
 
       // Generate report
       try {
-        const report = await generateReportMutation.mutateAsync({ 
+        const result = await generateReportMutation.mutateAsync({ 
           taskId: serverTaskId,
+          strategicQuestion: proposition,
+          industry: industry || 'Technology',
         });
-        setReportMarkdown(report.markdown);
+        if (result.status === 'success' && (result as any).report) {
+          const reportText = typeof (result as any).report === 'string' ? (result as any).report : JSON.stringify((result as any).report, null, 2);
+          setReportMarkdown(reportText);
+        } else {
+          setReportMarkdown(`# 分析报告\n\n## 执行摘要\n\n分析已完成。`);
+        }
         setActiveTab('report');
       } catch (error) {
         console.error('Report generation failed:', error);

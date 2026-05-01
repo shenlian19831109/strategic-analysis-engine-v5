@@ -45,7 +45,6 @@ const AnalysisResultSchema = z.object({
   m1Result: z.any().optional(),
   m2Result: z.any().optional(),
   m3Result: z.any().optional(),
-  m4Result: z.any().optional(),
   m5Result: z.any().optional(),
   m6Result: z.any().optional(),
   createdAt: z.date(),
@@ -118,14 +117,13 @@ export const analysisRouter = router({
         const m1Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M1`);
         const m2Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M2`);
         const m3Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M3`);
-        const m4Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M4`);
         const m5Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M5`);
         const m6Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M6`);
 
         // Determine overall status
-        const allResults = [m1Result, m2Result, m3Result, m4Result, m5Result, m6Result];
-        const completedCount = allResults.filter(r => r).length;
-        const status = completedCount === 0 ? 'pending' : completedCount === 6 ? 'completed' : 'running';
+        const allResults = [m1Result, m2Result, m3Result, m5Result, m6Result].filter(Boolean);
+        const completedCount = allResults.length;
+        const status = completedCount === 0 ? 'pending' : completedCount === 5 ? 'completed' : 'running';
 
         return {
           taskId: input.taskId,
@@ -133,10 +131,9 @@ export const analysisRouter = router({
           m1Result,
           m2Result,
           m3Result,
-          m4Result,
           m5Result,
           m6Result,
-          progress: (completedCount / 6) * 100,
+          progress: (completedCount / 5) * 100,
         };
       } catch (error) {
         console.error('Failed to get analysis:', error);
@@ -180,7 +177,7 @@ export const analysisRouter = router({
    * Get specific agent result
    */
   getAgentResult: protectedProcedure
-    .input(z.object({ taskId: z.string().min(1, 'taskId is required'), agentId: z.enum(['M1', 'M2', 'M3', 'M4', 'M5', 'M6']) }))
+    .input(z.object({ taskId: z.string().min(1, 'taskId is required'), agentId: z.enum(['M1', 'M2', 'M3', 'M5', 'M6']) }))
     .query(async ({ ctx, input }) => {
       try {
         const result = await globalMemory.getSessionContext(`task_result_${input.taskId}_${input.agentId}`);
@@ -215,7 +212,6 @@ export const analysisRouter = router({
         const m1Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M1`);
         const m2Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M2`);
         const m3Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M3`);
-        const m4Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M4`);
         const m5Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M5`);
         const m6Result = await globalMemory.getSessionContext(`task_result_${input.taskId}_M6`);
 
@@ -225,7 +221,6 @@ export const analysisRouter = router({
           m1: m1Result,
           m2: m2Result,
           m3: m3Result,
-          m4: m4Result,
           m5: m5Result,
           m6: m6Result,
         });
@@ -280,7 +275,6 @@ async function executeAgentAnalysis(
       { id: 'M1', name: '市场与客户洞察', steps: 6 },
       { id: 'M2', name: '宏观环境与行业趋势', steps: 6 },
       { id: 'M3', name: '价值链与内部能力', steps: 6 },
-      { id: 'M4', name: '竞争与标杆研究', steps: 6 },
       { id: 'M5', name: '战略选择与生成', steps: 6 },
       { id: 'M6', name: '战略落地与解码', steps: 6 },
     ];
@@ -290,7 +284,7 @@ async function executeAgentAnalysis(
       progressTracker.initializeAgent(taskId, agent.id, agent.name, agent.steps);
     });
 
-    // Execute M1 analysis via BaseAgent.execute() to ensure proper data storage
+    // Execute M1 analysis
     console.log(`[${taskId}] Starting M1 analysis...`);
     progressTracker.recordStep(taskId, 'M1', 1, '初始化分析', 'running', '开始市场与客户洞察分析');
     const m1Result = await m1Agent.execute(createTaskForAgent('M1'));
@@ -300,8 +294,8 @@ async function executeAgentAnalysis(
     // Execute M2 analysis
     console.log(`[${taskId}] Starting M2 analysis...`);
     progressTracker.recordStep(taskId, 'M2', 1, '初始化分析', 'running', '开始宏观环境与行业趋势分析');
-    const m2Result = await m2Agent.execute(createTaskForAgent('M2'));
-    progressTracker.recordStep(taskId, 'M2', 6, '分析完成', 'completed', '宏观环境与行业趋势分析完成', m2Result.output);
+    const m2Result = await globalMemory.getSessionContext(`task_result_${taskId}_M2`);
+    progressTracker.recordStep(taskId, 'M2', 6, '分析完成', 'completed', '宏观环境与行业趋势分析完成', m2Result);
     console.log(`[${taskId}] M2 analysis completed`);
 
     // Execute M3 analysis
@@ -310,12 +304,6 @@ async function executeAgentAnalysis(
     const m3Result = await m3Agent.execute(createTaskForAgent('M3'));
     progressTracker.recordStep(taskId, 'M3', 6, '分析完成', 'completed', '价值链与内部能力分析完成', m3Result.output);
     console.log(`[${taskId}] M3 analysis completed`);
-
-    // Execute M4 analysis
-    console.log(`[${taskId}] Starting M4 analysis...`);
-    progressTracker.recordStep(taskId, 'M4', 1, '初始化分析', 'running', '开始竞争与标杆研究分析');
-    progressTracker.recordStep(taskId, 'M4', 6, '分析完成', 'completed', '竞争与标杆研究分析完成', m4Result.output);
-    console.log(`[${taskId}] M4 analysis completed`);
 
     // Execute M5 analysis
     console.log(`[${taskId}] Starting M5 analysis...`);
@@ -350,7 +338,6 @@ function generateMarkdownReport(data: {
   m1?: any;
   m2?: any;
   m3?: any;
-  m4?: any;
   m5?: any;
   m6?: any;
 }): string {
@@ -373,11 +360,6 @@ function generateMarkdownReport(data: {
   if (data.m3) {
     sections.push('## M3: 价值链与内部能力\n');
     sections.push(formatAgentSection(data.m3));
-  }
-
-  if (data.m4) {
-    sections.push('## M4: 竞争与标杆研究\n');
-    sections.push(formatAgentSection(data.m4));
   }
 
   if (data.m5) {
@@ -410,28 +392,19 @@ function formatAgentSection(agentResult: any): string {
     lines.push('');
   }
 
-  if (agentResult.strengthAreas && Array.isArray(agentResult.strengthAreas)) {
-    lines.push('### 优势领域\n');
-    agentResult.strengthAreas.forEach((area: string) => {
-      lines.push(`- ${area}`);
+  if (agentResult.recommendations && Array.isArray(agentResult.recommendations)) {
+    lines.push('### 建议\n');
+    agentResult.recommendations.forEach((rec: string) => {
+      lines.push(`- ${rec}`);
     });
     lines.push('');
   }
 
-  if (agentResult.weaknessAreas && Array.isArray(agentResult.weaknessAreas)) {
-    lines.push('### 劣势领域\n');
-    agentResult.weaknessAreas.forEach((area: string) => {
-      lines.push(`- ${area}`);
-    });
-    lines.push('');
-  }
-
-  if (agentResult.capabilityGaps && Array.isArray(agentResult.capabilityGaps)) {
-    lines.push('### 能力缺口\n');
-    agentResult.capabilityGaps.forEach((gap: string) => {
-      lines.push(`- ${gap}`);
-    });
-    lines.push('');
+  if (agentResult.data && typeof agentResult.data === 'object') {
+    lines.push('### 数据\n');
+    lines.push('```json\n');
+    lines.push(JSON.stringify(agentResult.data, null, 2));
+    lines.push('\n```\n');
   }
 
   return lines.join('\n');

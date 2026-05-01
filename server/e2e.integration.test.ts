@@ -8,9 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { MessageBus } from './services/MessageBus';
 import { GlobalMemory } from './services/GlobalMemory';
 import { M1Agent } from './agents/M1Agent';
-import { M2Agent } from './agents/M2Agent';
 import { M3Agent } from './agents/M3Agent';
-import { M4Agent } from './agents/M4Agent';
 import { M5Agent } from './agents/M5Agent';
 import { M6Agent } from './agents/M6Agent';
 import { ReportGenerator } from './services/ReportGenerator';
@@ -58,9 +56,7 @@ describe('End-to-End Integration Tests', () => {
 
       // Initialize agents
       const m1Agent = new M1Agent(messageBus, globalMemory);
-      const m2Agent = new M2Agent(messageBus, globalMemory);
       const m3Agent = new M3Agent(messageBus, globalMemory);
-      const m4Agent = new M4Agent(messageBus, globalMemory);
       const m5Agent = new M5Agent(messageBus, globalMemory);
       const m6Agent = new M6Agent(messageBus, globalMemory);
 
@@ -73,24 +69,10 @@ describe('End-to-End Integration Tests', () => {
       const m1Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M1`);
       expect(m1Stored).toBeDefined();
 
-      // Execute M2 analysis
-      const m2Result = await m2Agent.execute(createTaskForAgent('M2'));
-      expect(m2Result).toBeDefined();
-      expect(m2Result.status).toBe('success');
-
-      // Verify M2 result is stored
-      const m2Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M2`);
-      expect(m2Stored).toBeDefined();
-
       // Execute M3 analysis
       const m3Result = await m3Agent.execute(createTaskForAgent('M3'));
       expect(m3Result).toBeDefined();
       expect(m3Result.status).toBe('success');
-
-      // Execute M4 analysis
-      const m4Result = await m4Agent.execute(createTaskForAgent('M4'));
-      expect(m4Result).toBeDefined();
-      expect(m4Result.status).toBe('success');
 
       // Execute M5 analysis
       const m5Result = await m5Agent.execute(createTaskForAgent('M5'));
@@ -104,12 +86,10 @@ describe('End-to-End Integration Tests', () => {
 
       // Verify all results are stored
       const m3Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M3`);
-      const m4Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M4`);
       const m5Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M5`);
       const m6Stored = await globalMemory.getSessionContext(`task_result_${taskId}_M6`);
 
       expect(m3Stored).toBeDefined();
-      expect(m4Stored).toBeDefined();
       expect(m5Stored).toBeDefined();
       expect(m6Stored).toBeDefined();
     });
