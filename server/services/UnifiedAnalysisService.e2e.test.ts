@@ -3,6 +3,8 @@ import { UnifiedAnalysisService, UnifiedAnalysisOutput } from "./UnifiedAnalysis
 import { DeepSeekProvider } from "../_core/deepseek";
 
 describe("UnifiedAnalysisService E2E Tests", () => {
+  // Set longer timeout for LLM API calls (15 seconds)
+  const testTimeout = 15000;
   let service: UnifiedAnalysisService;
 
   beforeAll(() => {
@@ -65,7 +67,7 @@ describe("UnifiedAnalysisService E2E Tests", () => {
       console.error("❌ Test failed:", error);
       throw error;
     }
-  });
+  }, testTimeout);
 
   it("should verify logical consistency across all analyses", async () => {
     const input = {
@@ -109,7 +111,7 @@ describe("UnifiedAnalysisService E2E Tests", () => {
       console.error("❌ Consistency test failed:", error);
       throw error;
     }
-  });
+  }, testTimeout);
 
   it("should verify no data contradictions between analyses", async () => {
     const input = {
@@ -154,7 +156,7 @@ describe("UnifiedAnalysisService E2E Tests", () => {
       console.error("❌ Contradiction test failed:", error);
       throw error;
     }
-  });
+  }, testTimeout);
 
   it("should verify complete output structure", async () => {
     const input = {
@@ -208,5 +210,5 @@ describe("UnifiedAnalysisService E2E Tests", () => {
       console.error("❌ Structure test failed:", error);
       throw error;
     }
-  });
+  }, testTimeout);
 });

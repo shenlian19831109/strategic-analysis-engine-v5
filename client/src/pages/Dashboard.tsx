@@ -23,6 +23,7 @@ import { Loader2, Plus, History, BarChart3, Brain, Target, Zap } from 'lucide-re
 import DashboardLayout from '@/components/DashboardLayout';
 import { AgentProgressPanel } from '@/components/AgentProgressPanel';
 import { ReportPreview } from '@/components/ReportPreview';
+import { AnalysisProgressCard } from '@/components/AnalysisProgressCard';
 
 interface AnalysisTask {
   id: string;
@@ -357,7 +358,7 @@ export default function Dashboard() {
           {/* Analysis Progress Tab */}
           <TabsContent value="progress" className="space-y-4">
             {currentTask ? (
-              <AgentProgressPanel taskId={currentTask.id} agents={agentProgress} />
+              <AnalysisProgressCard agents={agentProgress} isAnalyzing={isAnalyzing} />
             ) : (
               <Card>
                 <CardContent className="pt-6">

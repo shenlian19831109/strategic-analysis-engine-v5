@@ -133,3 +133,15 @@ export const humanArbiterFeedback = mysqlTable("human_arbiter_feedback", {
 
 export type HumanArbiterFeedback = typeof humanArbiterFeedback.$inferSelect;
 export type InsertHumanArbiterFeedback = typeof humanArbiterFeedback.$inferInsert;
+// Session Memory 表 - 用于 GlobalMemory 的短期记忆持久化
+export const sessionMemory = mysqlTable("session_memory", {
+  id: int("id").autoincrement().primaryKey(),
+  sessionKey: varchar("sessionKey", { length: 255 }).notNull().unique(),
+  value: longtext("value").notNull(), // JSON 序列化的值
+  expiresAt: timestamp("expiresAt"), // 过期时间，用于自动清理
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SessionMemory = typeof sessionMemory.$inferSelect;
+export type InsertSessionMemory = typeof sessionMemory.$inferInsert;
