@@ -14,6 +14,7 @@
 import { BaseAgent, Task } from './BaseAgent';
 import { MessageBus } from '../services/MessageBus';
 import { GlobalMemory } from '../services/GlobalMemory';
+import { collectCompetitorData } from '../services/M4CompetitorDataCollector';
 
 interface CompetitorProfile {
   name: string;
@@ -58,37 +59,54 @@ export class M4Agent extends BaseAgent {
     this.addLog('autonomy', 'analysis_start', 'Starting M4 analysis');
 
     try {
+      // 0. 收集真实竞争对手数据
+      let competitorData = null;
+      try {
+        const competitors = task.input?.competitors || ['AAPL', 'MSFT', 'GOOGL'];
+        competitorData = await collectCompetitorData({
+          competitors,
+          timeRange: task.input?.timeRange,
+        });
+        this.addLog('autonomy', 'competitor_data_collected', 'Real-time competitor data collected', {
+          competitorCount: competitorData.competitorAnalyses.length,
+          dataConfidence: competitorData.dataQuality.confidence,
+        });
+      } catch (error) {
+        this.addLog('autonomy', 'competitor_data_collection_failed', `Failed to collect competitor data: ${error}`);
+        // Continue with analysis even if data collection fails
+      }
+
       const m3Insights = await this.getM3Insights(task);
       this.addLog('perception', 'upstream_insights_retrieved', 'Retrieved M3 insights', {
         m3InsightCount: m3Insights?.length || 0,
       });
 
-      const competitorProfiles = await this.analyzeCompetitors(task);
+      const competitorProfiles = await this.analyzeCompetitors(task, competitorData);
       this.addLog('autonomy', 'competitors_analyzed', `Analyzed ${competitorProfiles.length} competitors`, {
         competitorCount: competitorProfiles.length,
       });
 
-      const benchmarkMetrics = await this.conductBenchmarking(task, m3Insights);
+      const benchmarkMetrics = await this.conductBenchmarking(task, m3Insights, competitorData);
       this.addLog('autonomy', 'benchmarking_conducted', `Analyzed ${benchmarkMetrics.length} benchmark metrics`, {
         metricCount: benchmarkMetrics.length,
       });
 
-      const competitiveResponses = await this.predictCompetitiveResponses(competitorProfiles);
+      const competitiveResponses = await this.predictCompetitiveResponses(competitorProfiles, competitorData);
       this.addLog('autonomy', 'responses_predicted', `Predicted ${competitiveResponses.length} competitive responses`, {
         responseCount: competitiveResponses.length,
       });
 
-      const competitiveThreats = await this.identifyThreats(competitorProfiles, benchmarkMetrics);
+      const competitiveThreats = await this.identifyThreats(competitorProfiles, benchmarkMetrics, competitorData);
       this.addLog('autonomy', 'threats_identified', `Identified ${competitiveThreats.length} competitive threats`, {
         threatCount: competitiveThreats.length,
       });
 
-      const competitiveOpportunities = await this.identifyOpportunities(competitorProfiles, benchmarkMetrics);
+      const competitiveOpportunities = await this.identifyOpportunities(competitorProfiles, benchmarkMetrics, competitorData);
       this.addLog('autonomy', 'opportunities_identified', `Identified ${competitiveOpportunities.length} competitive opportunities`, {
         opportunityCount: competitiveOpportunities.length,
       });
 
-      const insights = await this.generateInsights(competitorProfiles, benchmarkMetrics, competitiveResponses);
+      const insights = await this.generateInsights(competitorProfiles, benchmarkMetrics, competitiveResponses, competitorData);
       this.addLog('autonomy', 'insights_generated', `Generated ${insights.length} insights`, {
         insightCount: insights.length,
       });

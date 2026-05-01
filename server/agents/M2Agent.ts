@@ -10,6 +10,7 @@
 import { BaseAgent, Task } from './BaseAgent';
 import { MessageBus } from '../services/MessageBus';
 import { GlobalMemory } from '../services/GlobalMemory';
+import { collectIndustryData } from '../services/M2IndustryDataCollector';
 
 interface PESTELAnalysis {
   political: string[];
@@ -57,28 +58,47 @@ export class M2Agent extends BaseAgent {
     this.addLog('autonomy', 'analysis_start', 'Starting M2 analysis');
 
     try {
+      // 0. 收集真实行业数据
+      let industryData = null;
+      try {
+        const industryName = task.input?.industry || 'Technology';
+        const competitors = task.input?.competitors || ['AAPL', 'MSFT', 'GOOGL'];
+        industryData = await collectIndustryData({
+          industryName,
+          targetCompanies: competitors,
+          geographies: task.input?.geographies || ['US'],
+        });
+        this.addLog('autonomy', 'industry_data_collected', 'Real-time industry data collected', {
+          keyPlayersCount: industryData.keyPlayers.length,
+          dataConfidence: industryData.dataQuality.confidence,
+        });
+      } catch (error) {
+        this.addLog('autonomy', 'industry_data_collection_failed', `Failed to collect industry data: ${error}`);
+        // Continue with analysis even if data collection fails
+      }
+
       // 1. PESTEL 分析
-      const pestelAnalysis = await this.performPESTELAnalysis(task);
+      const pestelAnalysis = await this.performPESTELAnalysis(task, industryData);
       this.addLog('autonomy', 'pestel_analysis', 'PESTEL analysis completed', { pestelAnalysis });
 
       // 2. 波特五力分析
-      const portersFiveForces = await this.analyzePortersFiveForces(task);
+      const portersFiveForces = await this.analyzePortersFiveForces(task, industryData);
       this.addLog('autonomy', 'porters_five_forces', 'Porters Five Forces analysis completed', { attractivenessScore: portersFiveForces.industryAttractivenessScore });
 
       // 3. 技术趋势分析
-      const technologyTrends = await this.analyzeTechnologyTrends(task);
+      const technologyTrends = await this.analyzeTechnologyTrends(task, industryData);
       this.addLog('autonomy', 'technology_trends', `Analyzed ${technologyTrends.length} technology trends`, { trendCount: technologyTrends.length });
 
       // 4. 机会识别
-      const industryOpportunities = await this.identifyOpportunities(pestelAnalysis, portersFiveForces);
+      const industryOpportunities = await this.identifyOpportunities(pestelAnalysis, portersFiveForces, industryData);
       this.addLog('autonomy', 'opportunities_identified', `Identified ${industryOpportunities.length} opportunities`, { opportunityCount: industryOpportunities.length });
 
       // 5. 威胁识别
-      const industryThreats = await this.identifyThreats(pestelAnalysis, portersFiveForces);
+      const industryThreats = await this.identifyThreats(pestelAnalysis, portersFiveForces, industryData);
       this.addLog('autonomy', 'threats_identified', `Identified ${industryThreats.length} threats`, { threatCount: industryThreats.length });
 
       // 6. 生成洞察
-      const insights = await this.generateInsights(pestelAnalysis, portersFiveForces, technologyTrends);
+      const insights = await this.generateInsights(pestelAnalysis, portersFiveForces, technologyTrends, industryData);
       this.addLog('autonomy', 'insights_generated', `Generated ${insights.length} insights`, { insightCount: insights.length });
 
       const output: M2AnalysisOutput = {
