@@ -34,6 +34,8 @@ export class ReportGenerator {
     m4Analysis: any,
     m5Analysis: any,
     m6Analysis: any,
+    m7Analysis?: any,
+    m8Analysis?: any,
     humanFeedback?: any[]
   ): Promise<AnalysisReport> {
     const reportId = `report_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -50,10 +52,12 @@ export class ReportGenerator {
       content: `**数据接收状态**: ${debugStatus}\n\n**M1 样本**: ${m1Sample}`,
     });
 
-    // Executive Summary
+    // Executive Summary - Use M7 synthesis if available
     sections.push({
       title: '执行摘要',
-      content: this.generateExecutiveSummary(m1Analysis, m2Analysis, m5Analysis, m6Analysis),
+      content: m7Analysis 
+        ? this.generateExecutiveSummaryFromM7(m7Analysis)
+        : this.generateExecutiveSummary(m1Analysis, m2Analysis, m5Analysis, m6Analysis),
     });
 
     // Market & Customer Insights (M1)
@@ -169,13 +173,28 @@ export class ReportGenerator {
     // Generate markdown
     const markdown = this.generateMarkdown(sections);
 
+    // Add narrative structure if M8 is available
+    if (m8Analysis) {
+      sections.splice(2, 0, {
+        title: '战略故事线',
+        content: this.generateNarrativeStructure(m8Analysis),
+        agentId: 'M8',
+        confidence: m8Analysis.narrativeConfidence || 0.85,
+      });
+    }
+
+    // Regenerate markdown after adding narrative
+    const finalMarkdown = this.generateMarkdown(sections);
+
     const report: AnalysisReport = {
       id: reportId,
       taskId,
       title: '战略分析报告',
-      summary: this.generateExecutiveSummary(m1Analysis, m2Analysis, m5Analysis, m6Analysis),
+      summary: m7Analysis 
+        ? this.generateExecutiveSummaryFromM7(m7Analysis)
+        : this.generateExecutiveSummary(m1Analysis, m2Analysis, m5Analysis, m6Analysis),
       generatedAt: Date.now(),
-      markdown,
+      markdown: finalMarkdown,
       sections,
     };
 
@@ -333,11 +352,19 @@ export class ReportGenerator {
     lines.push('### 核心竞争力');
     if (m3.coreCompetencies && m3.coreCompetencies.length > 0) {
       m3.coreCompetencies.forEach((comp: any, idx: number) => {
-        lines.push(`**${idx + 1}. ${comp.name}**`);
-        lines.push(`- 描述：${comp.description}`);
-        lines.push(`- 价值：${(comp.vrioScore.value * 100).toFixed(0)}%`);
-        lines.push(`- 稀有性：${(comp.vrioScore.rarity * 100).toFixed(0)}%`);
-        lines.push(`- 竞争优势：${comp.vrioScore.competitiveAdvantage}`);
+        if (typeof comp === 'string') {
+          lines.push(`- ${comp}`);
+        } else {
+          lines.push(`**${idx + 1}. ${comp.name || comp}**`);
+          if (comp.description) {
+            lines.push(`- 描述：${comp.description}`);
+          }
+          if (comp.vrioScore) {
+            lines.push(`- 价值：${(comp.vrioScore.value * 100).toFixed(0)}%`);
+            lines.push(`- 稀有性：${(comp.vrioScore.rarity * 100).toFixed(0)}%`);
+            lines.push(`- 竞争优势：${comp.vrioScore.competitiveAdvantage}`);
+          }
+        }
       });
     }
 
@@ -556,6 +583,123 @@ export class ReportGenerator {
     }
 
     return lines.join('\n');
+  }
+
+  /**
+   * Generate executive summary from M7 synthesis
+   */
+  private generateExecutiveSummaryFromM7(m7: any): string {
+    const lines: string[] = [];
+    const summary = m7.executiveSummary;
+
+    if (summary) {
+      if (summary.marketOpportunities && summary.marketOpportunities.length > 0) {
+        lines.push('**市场机会**');
+        summary.marketOpportunities.forEach((opp: string) => {
+          lines.push(`- ${opp}`);
+        });
+        lines.push('');
+      }
+
+      if (summary.industryTrends && summary.industryTrends.length > 0) {
+        lines.push('**行业趋势**');
+        summary.industryTrends.forEach((trend: string) => {
+          lines.push(`- ${trend}`);
+        });
+        lines.push('');
+      }
+
+      if (summary.recommendedStrategy) {
+        lines.push('**推荐战略**');
+        lines.push(`- ${summary.recommendedStrategy}`);
+        lines.push('');
+      }
+
+      if (summary.keyActions && summary.keyActions.length > 0) {
+        lines.push('**关键行动**');
+        summary.keyActions.forEach((action: string) => {
+          lines.push(`- ${action}`);
+        });
+        lines.push('');
+      }
+
+      if (summary.strategicRationale) {
+        lines.push('**战略理由**');
+        lines.push(summary.strategicRationale);
+      }
+    }
+
+    return lines.length > 0 ? lines.join('\n') : '执行摘要正在生成中...';
+  }
+
+  /**
+   * Generate narrative structure from M8
+   */
+  private generateNarrativeStructure(m8: any): string {
+    const lines: string[] = [];
+    const narrative = m8.narrative;
+
+    if (narrative) {
+      // Act One
+      if (narrative.actOne) {
+        lines.push(`### ${narrative.actOne.title}`);
+        lines.push('');
+        lines.push(`**客户痛点**：${narrative.actOne.customerPain}`);
+        lines.push('');
+        lines.push(`**市场挑战**：${narrative.actOne.marketChallenge}`);
+        lines.push('');
+        lines.push(`**价值链罫颈**：${narrative.actOne.valueChainBottleneck}`);
+        lines.push('');
+        lines.push(`**竞争威胁**：${narrative.actOne.competitiveThreats}`);
+        lines.push('');
+        lines.push(`汇总：${narrative.actOne.summary}`);
+        lines.push('');
+      }
+
+      // Act Two
+      if (narrative.actTwo) {
+        lines.push(`### ${narrative.actTwo.title}`);
+        lines.push('');
+        lines.push(`**战略比较**：${narrative.actTwo.optionComparison}`);
+        lines.push('');
+        lines.push(`**推荐理由**：${narrative.actTwo.recommendationRationale}`);
+        lines.push('');
+        lines.push(`**权衡分析**：${narrative.actTwo.tradeoffAnalysis}`);
+        lines.push('');
+        lines.push(`汇总：${narrative.actTwo.summary}`);
+        lines.push('');
+      }
+
+      // Act Three
+      if (narrative.actThree) {
+        lines.push(`### ${narrative.actThree.title}`);
+        lines.push('');
+        lines.push(`**阶段时间表**：${narrative.actThree.phaseTimeline}`);
+        lines.push('');
+        lines.push(`**风险管理**：${narrative.actThree.riskMitigation}`);
+        lines.push('');
+        lines.push(`**成功指标**：${narrative.actThree.successMetrics}`);
+        lines.push('');
+        lines.push(`汇总：${narrative.actThree.summary}`);
+        lines.push('');
+      }
+
+      // Overall narrative and call to action
+      if (narrative.overallNarrative) {
+        lines.push('### 整体故事线');
+        lines.push('');
+        lines.push(narrative.overallNarrative);
+        lines.push('');
+      }
+
+      if (narrative.callToAction) {
+        lines.push('### 行动号召');
+        lines.push('');
+        lines.push(narrative.callToAction);
+      }
+    }
+
+    return lines.length > 0 ? lines.join('\n') : '故事线正在生成中...';
   }
 
   /**
