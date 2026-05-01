@@ -323,7 +323,7 @@ export class ReportGenerator {
       m3.valueChainActivities.forEach((activity: any, idx: number) => {
         lines.push(`**${idx + 1}. ${activity.name}**`);
         lines.push(`- 类别：${activity.category}`);
-        lines.push(`- 成本占比：${(activity.costPercentage * 100).toFixed(1)}%`);
+        lines.push(`- 成本占比：${activity.costPercentage.toFixed(1)}%`);
         lines.push(`- 价值贡献：${(activity.valueContribution * 100).toFixed(1)}%`);
         lines.push(`- 效率：${(activity.efficiency * 100).toFixed(1)}%`);
       });
@@ -428,23 +428,65 @@ export class ReportGenerator {
     const lines: string[] = [];
 
     lines.push('### 战略选项');
-    if (m5.strategies) {
-      m5.strategies.forEach((strategy: any, idx: number) => {
-        lines.push(`**${idx + 1}. ${strategy.name}**`);
-        lines.push(`- 描述：${strategy.description}`);
-        lines.push(`- 优势：${strategy.pros?.join('、') || '待分析'}`);
-        lines.push(`- 风险：${strategy.risks?.join('、') || '待分析'}`);
-        if (strategy.expectedBenefit) {
-          lines.push(`- 预期效益：${strategy.expectedBenefit}`);
-        }
+    
+    // Offensive strategies
+    if (m5.offensiveStrategies && m5.offensiveStrategies.length > 0) {
+      lines.push('**进攻型战略**');
+      m5.offensiveStrategies.forEach((strategy: any, idx: number) => {
+        lines.push(`${idx + 1}. ${strategy.name}`);
+        lines.push(`   - 描述：${strategy.description}`);
+        lines.push(`   - 预期ROI：${(strategy.expectedROI * 100).toFixed(0)}%`);
+        lines.push(`   - 实施难度：${(strategy.implementationDifficulty * 100).toFixed(0)}%`);
+        lines.push(`   - 上市时间：${strategy.timeToMarket}`);
+        lines.push(`   - 风险等级：${(strategy.riskLevel * 100).toFixed(0)}%`);
       });
+      lines.push('');
+    }
+    
+    // Defensive strategies
+    if (m5.defensiveStrategies && m5.defensiveStrategies.length > 0) {
+      lines.push('**防守型战略**');
+      m5.defensiveStrategies.forEach((strategy: any, idx: number) => {
+        lines.push(`${idx + 1}. ${strategy.name}`);
+        lines.push(`   - 描述：${strategy.description}`);
+        lines.push(`   - 预期ROI：${(strategy.expectedROI * 100).toFixed(0)}%`);
+        lines.push(`   - 实施难度：${(strategy.implementationDifficulty * 100).toFixed(0)}%`);
+        lines.push(`   - 上市时间：${strategy.timeToMarket}`);
+        lines.push(`   - 风险等级：${(strategy.riskLevel * 100).toFixed(0)}%`);
+      });
+      lines.push('');
+    }
+    
+    // Transformation strategies
+    if (m5.transformationStrategies && m5.transformationStrategies.length > 0) {
+      lines.push('**转型战略**');
+      m5.transformationStrategies.forEach((strategy: any, idx: number) => {
+        lines.push(`${idx + 1}. ${strategy.name}`);
+        lines.push(`   - 描述：${strategy.description}`);
+        lines.push(`   - 预期ROI：${(strategy.expectedROI * 100).toFixed(0)}%`);
+        lines.push(`   - 实施难度：${(strategy.implementationDifficulty * 100).toFixed(0)}%`);
+        lines.push(`   - 上市时间：${strategy.timeToMarket}`);
+        lines.push(`   - 风险等级：${(strategy.riskLevel * 100).toFixed(0)}%`);
+      });
+      lines.push('');
     }
 
-    lines.push('');
     lines.push('### 推荐战略');
-    if (m5.recommendedStrategy) {
-      lines.push(`**${m5.recommendedStrategy.name}**`);
-      lines.push(`${m5.recommendedStrategy.rationale}`);
+    if (m5.recommendedScenario) {
+      lines.push(`**${m5.recommendedScenario.name}**`);
+      lines.push(`综合评分：${(m5.recommendedScenario.overallScore * 100).toFixed(0)}%`);
+      if (m5.recommendedScenario.pros && m5.recommendedScenario.pros.length > 0) {
+        lines.push('优势：');
+        m5.recommendedScenario.pros.forEach((pro: string) => {
+          lines.push(`- ${pro}`);
+        });
+      }
+      if (m5.recommendedScenario.cons && m5.recommendedScenario.cons.length > 0) {
+        lines.push('风险：');
+        m5.recommendedScenario.cons.forEach((con: string) => {
+          lines.push(`- ${con}`);
+        });
+      }
     }
 
     return lines.join('\n');
@@ -487,10 +529,10 @@ export class ReportGenerator {
     lines.push('### 风险缓解');
     if (m6.riskMitigations && m6.riskMitigations.length > 0) {
       m6.riskMitigations.forEach((risk: any) => {
-        lines.push(`- **${risk.riskName}**`);
-        lines.push(`  - 概率：${risk.probability}`);
-        lines.push(`  - 影响：${risk.impact}`);
-        lines.push(`  - 缓解措施：${risk.mitigation}`);
+        lines.push(`- **${risk.risk}**`);
+        lines.push(`  - 概率：${(risk.probability * 100).toFixed(0)}%`);
+        lines.push(`  - 影响：${(risk.impact * 100).toFixed(0)}%`);
+        lines.push(`  - 缓解措施：${risk.mitigationStrategy}`);
         lines.push(`  - 负责人：${risk.owner}`);
       });
     }
@@ -500,7 +542,7 @@ export class ReportGenerator {
       lines.push('');
       lines.push('### 项目里程碑');
       m6.milestones.forEach((milestone: any) => {
-        lines.push(`- **${milestone.name}**：${milestone.date}`);
+        lines.push(`- **${milestone.description}**：${milestone.date}`);
       });
     }
     

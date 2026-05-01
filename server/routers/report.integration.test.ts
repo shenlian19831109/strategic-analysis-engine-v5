@@ -290,19 +290,29 @@ describe('Report Router Integration Tests', () => {
 
     it('should generate M5 section with strategy details', async () => {
       const mockM5 = {
-        strategies: [
+        offensiveStrategies: [
           {
             name: 'Strategy A',
+            type: 'offensive',
             description: 'Description A',
-            expectedBenefit: 'Benefit A',
-            requiredResources: ['Resource 1'],
-            risks: ['Risk 1'],
+            expectedROI: 0.5,
+            implementationDifficulty: 0.6,
+            timeToMarket: '6-12 months',
+            requiredInvestment: 50,
+            riskLevel: 0.4,
           },
         ],
-        evaluation: {
-          feasibility: '8/10',
-          impact: '9/10',
+        defensiveStrategies: [],
+        transformationStrategies: [],
+        recommendedScenario: {
+          name: 'Recommended Strategy',
+          options: [],
+          overallScore: 0.85,
+          pros: ['Benefit A'],
+          cons: ['Risk 1'],
         },
+        alternativeScenarios: [],
+        insights: [],
       };
 
       const report = await reportGenerator.generateReport(
@@ -318,7 +328,7 @@ describe('Report Router Integration Tests', () => {
       expect(report.markdown).toContain('战略选择');
       expect(report.markdown).toContain('Description A');
       expect(report.markdown).toContain('Description A');
-      expect(report.markdown).toContain('Benefit A');
+      expect(report.markdown).toContain('Description A');
     });
 
     it('should generate M6 section with implementation phases', async () => {

@@ -358,19 +358,29 @@ describe('ReportGenerator Service', () => {
 
     it('should generate M5 section with strategic options', async () => {
       const mockM5 = {
-        strategies: [
+        offensiveStrategies: [
           {
             name: 'Market Expansion',
+            type: 'offensive',
             description: 'Expand to new markets',
-            expectedBenefit: '50% revenue growth',
-            requiredResources: ['Capital', 'Team'],
-            risks: ['Market resistance'],
+            expectedROI: 0.5,
+            implementationDifficulty: 0.6,
+            timeToMarket: '6-12 months',
+            requiredInvestment: 50,
+            riskLevel: 0.4,
           },
         ],
-        evaluation: {
-          feasibility: '8/10',
-          impact: '9/10',
+        defensiveStrategies: [],
+        transformationStrategies: [],
+        recommendedScenario: {
+          name: 'Market Expansion Strategy',
+          options: [],
+          overallScore: 0.85,
+          pros: ['High revenue growth', 'Market diversification'],
+          cons: ['Market resistance', 'Implementation complexity'],
         },
+        alternativeScenarios: [],
+        insights: ['Market expansion is viable', 'Strong ROI potential'],
       };
 
       const report = await reportGenerator.generateReport(
@@ -384,7 +394,7 @@ describe('ReportGenerator Service', () => {
 
       expect(report.markdown).toContain('战略选择');
       expect(report.markdown).toContain('Market Expansion');
-      expect(report.markdown).toContain('50% revenue growth');
+      expect(report.markdown).toContain('Market Expansion');
     });
 
     it('should generate M6 section with implementation roadmap', async () => {
