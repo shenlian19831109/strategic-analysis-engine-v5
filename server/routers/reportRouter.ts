@@ -8,11 +8,45 @@ import { router, protectedProcedure } from '../_core/trpc';
 import { z } from 'zod';
 import { ReportGenerator } from '../services/ReportGenerator';
 import { getGlobalMemory } from '../services/GlobalMemory';
+import { getAnalysisOrchestrator } from '../services/AnalysisOrchestrator';
 
 const reportGenerator = new ReportGenerator();
 const globalMemory = getGlobalMemory();
 
 export const reportRouter = router({
+  /**
+   * Execute analysis and generate report
+   */
+  executeAnalysis: protectedProcedure
+    .input(
+      z.object({
+        taskId: z.string(),
+        strategicQuestion: z.string(),
+        industry: z.string().optional(),
+        competitors: z.array(z.string()).optional(),
+        geographies: z.array(z.string()).optional(),
+        timeRange: z.string().optional(),
+        context: z.record(z.any()).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      console.log(`[ReportRouter] Executing analysis for task: ${input.taskId}`);
+      const orchestrator = getAnalysisOrchestrator();
+      
+      const analysisResult = await orchestrator.executeAnalysis({
+        taskId: input.taskId,
+        strategicQuestion: input.strategicQuestion,
+        industry: input.industry,
+        competitors: input.competitors,
+        geographies: input.geographies,
+        timeRange: input.timeRange,
+        context: input.context,
+      });
+      
+      console.log(`[ReportRouter] Analysis completed with status: ${analysisResult.status}`);
+      return analysisResult;
+    }),
+
   /**
    * Generate comprehensive analysis report
    */
