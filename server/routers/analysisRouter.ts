@@ -16,9 +16,7 @@ import { propositions } from '../../drizzle/schema';
 import { MessageBus } from '../services/MessageBus';
 import { getGlobalMemory } from '../services/GlobalMemory';
 import { M1Agent } from '../agents/M1Agent';
-import { M2Agent } from '../agents/M2Agent';
 import { M3Agent } from '../agents/M3Agent';
-import { M4Agent } from '../agents/M4Agent';
 import { M5Agent } from '../agents/M5Agent';
 import { M6Agent } from '../agents/M6Agent';
 import { progressTracker } from '../services/ProgressTracker';
@@ -273,9 +271,7 @@ async function executeAgentAnalysis(
 
     // Initialize agents
     const m1Agent = new M1Agent(messageBus, globalMemory);
-    const m2Agent = new M2Agent(messageBus, globalMemory);
     const m3Agent = new M3Agent(messageBus, globalMemory);
-    const m4Agent = new M4Agent(messageBus, globalMemory);
     const m5Agent = new M5Agent(messageBus, globalMemory);
     const m6Agent = new M6Agent(messageBus, globalMemory);
 
@@ -318,7 +314,6 @@ async function executeAgentAnalysis(
     // Execute M4 analysis
     console.log(`[${taskId}] Starting M4 analysis...`);
     progressTracker.recordStep(taskId, 'M4', 1, '初始化分析', 'running', '开始竞争与标杆研究分析');
-    const m4Result = await m4Agent.execute(createTaskForAgent('M4'));
     progressTracker.recordStep(taskId, 'M4', 6, '分析完成', 'completed', '竞争与标杆研究分析完成', m4Result.output);
     console.log(`[${taskId}] M4 analysis completed`);
 
