@@ -183,5 +183,10 @@ export default defineConfig({
       strict: true,
       deny: ["**/.*"],
     },
+    hmr: {
+      protocol: "wss",
+      host: "3000-ih3f7v257ptk3ctdbppae-88c6dd7e.sg1.manus.computer",
+      port: 443,
+    },
   },
 });
